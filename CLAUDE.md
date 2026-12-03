@@ -17,7 +17,7 @@ The full intent, backlog and plan live in `docs/plan.md`. Read it when scope is 
 
 ## Stack
 
-- App: .NET 8 minimal API (`src/`), xUnit tests (`tests/`)
+- App: .NET 10 (LTS) minimal API (`src/Api`), xUnit tests (`tests/Api.Tests`), solution `AgenticPlatformLab.slnx`
 - Infra: Terraform (`infra/`) for EKS + ECR in a personal AWS account. `infra/bootstrap/` holds the long-lived
   parts (S3 state bucket, ECR, GitHub OIDC provider and deploy role); `infra/cluster/` holds the VPC and EKS
   cluster, created and destroyed per work session
