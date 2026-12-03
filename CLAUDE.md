@@ -26,6 +26,7 @@ The full intent, backlog and plan live in `docs/plan.md`. Read it when scope is 
 - Specs: GitHub Spec Kit (`specs/`)
 - Evals: Braintrust or promptfoo (`evals/`), prompts in `prompts/`
 - Docs: `docs/` (plan, notes, retro, platform write-up)
+- Screenshots: raw captures go in `evidence/` (gitignored); only redacted copies go in `docs/images/` (named `<issue>-<subject>.png`), linked from `docs/notes.md`
 
 ## How work flows
 
