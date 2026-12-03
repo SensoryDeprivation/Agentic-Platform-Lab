@@ -62,7 +62,7 @@ it in the retro and start Sprint 2 anyway. Finish EKS later rather than let it e
 | # | Epic | Story |
 | --- | --- | --- |
 | 1 | Foundation | Repo process: board, labels, templates, protected main |
-| 2 | Foundation | Minimal .NET 8 API with /health and tests |
+| 2 | Foundation | Minimal .NET 10 API with /health and tests |
 | 3 | Foundation | Build and test every PR with GitHub Actions |
 | 4 | Foundation | EKS and ECR defined in Terraform (ephemeral cluster) |
 | 5 | Foundation | Deploy to EKS via GitHub OIDC into an IAM role |
