@@ -21,3 +21,9 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 - Installed AWS CLI v2 and created SSO profile `lab` (`aws configure sso`), with `AWS_PROFILE=lab` as a user environment variable. `~/.aws` holds no access keys. Installed Terraform (≥ 1.10 for S3 native state locking) and kubectl.
 - Surprises: the region selector is padlocked on global services such as Budgets, so open a regional service (e.g. EC2) to change it. Typing "none" for the region in `aws configure sso` left the profile with no region; fixed with `aws configure set region eu-west-1 --profile lab`. SSO tokens expire, so start each session with `aws sso login`.
 - Screenshots to take: the budget alert settings, the Identity Center access portal showing the account with `AdministratorAccess`, and `aws sts get-caller-identity` output with the account ID redacted.
+
+
+## Manual PR walkthrough (4 Dec)
+
+- Opened a green PR and a deliberately red PR by hand to learn the flow: branch, push, `gh pr create`, `gh pr checks --watch`, merge.
+- The red PR showed the `protect-main` ruleset blocking the merge until `build-and-test` passes.
