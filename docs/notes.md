@@ -22,6 +22,21 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 - Surprises: the region selector is padlocked on global services such as Budgets, so open a regional service (e.g. EC2) to change it. Typing "none" for the region in `aws configure sso` left the profile with no region; fixed with `aws configure set region eu-west-1 --profile lab`. SSO tokens expire, so start each session with `aws sso login`.
 - Screenshots to take: the budget alert settings, the Identity Center access portal showing the account with `AdministratorAccess`, and `aws sts get-caller-identity` output with the account ID redacted.
 
+## #2 Minimal API with /health and tests (3 Dec)
+
+- `src/Api`: a minimal API with `GET /health` → `200 {"status":"ok"}`, the future liveness probe. `tests/Api.Tests`: one xUnit integration test that boots the real app in memory with `WebApplicationFactory<Program>`. Solution file `AgenticPlatformLab.slnx`, the new XML format.
+- Switched from .NET 8 to **.NET 10 (LTS)**: .NET 8 support ended Nov 2026 and only the 10.0 SDK was installed. CLAUDE.md, the plan and the issue title were updated.
+- Test first: it failed on the missing route (404), then passed once the endpoint existed.
+- Surprises: `dotnet add package Microsoft.AspNetCore.Mvc.Testing` picked 11.0.0, which supports only .NET 11 (STS), and failed with NU1202; pinned to 10.0.15. In .NET 10 the old `public partial class Program {}` workaround isn't needed for the tests to see `Program`. `dotnet new gitignore` refuses to overwrite an existing `.gitignore` without `--force`, so local entries had to be added back.
+
+## #3 Build and test every PR with GitHub Actions (3 Dec)
+
+- `.github/workflows/ci.yml`: one `build-and-test` job (`ubuntu-latest`, `actions/checkout@v7`, `actions/setup-dotnet@v6` with `10.0.x`, `dotnet test`) on `pull_request` and `push` to `main`, `permissions: contents: read`, and concurrency that cancels superseded runs. First run green in 40 s.
+- Added `build-and-test` as a required status check in the `protect-main` ruleset. Proof: PR #28 broke `/health` (`"ok"` → `"fine"`). CI failed with `Expected: "ok" Actual: "fine"` and the PR went to `BLOCKED`. Closed unmerged.
+- Azure DevOps mapping: workflow ≈ pipeline YAML, `pull_request` trigger + required check ≈ PR trigger + build validation branch policy, `ubuntu-latest` ≈ Microsoft-hosted agent, `uses:` action ≈ task.
+- Learned: `pull_request` tests a temporary merge of the branch into `main` (`refs/pull/N/merge`), not the branch alone. The job ID is the check name, so renaming it breaks the required check. A check can only be picked in the ruleset after it has run at least once.
+- Surprise: #26 (the workflow) was merged before #27, so #27 had never run CI and sat `BLOCKED` waiting for a required check that would never arrive. Fix: `gh pr update-branch 27` pulled the workflow in and triggered the run. Lesson: land the workflow first, then make it required, then update any open PRs.
+- Screenshots to take: the ruleset with the required check, PR #28's blocked merge box, the Actions run list.
 
 ## Manual PR walkthrough (4 Dec)
 
