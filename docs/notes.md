@@ -37,3 +37,8 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 - Learned: `pull_request` tests a temporary merge of the branch into `main` (`refs/pull/N/merge`), not the branch alone. The job ID is the check name, so renaming it breaks the required check. A check can only be picked in the ruleset after it has run at least once.
 - Surprise: #26 (the workflow) was merged before #27, so #27 had never run CI and sat `BLOCKED` waiting for a required check that would never arrive. Fix: `gh pr update-branch 27` pulled the workflow in and triggered the run. Lesson: land the workflow first, then make it required, then update any open PRs.
 - Screenshots to take: the ruleset with the required check, PR #28's blocked merge box, the Actions run list.
+
+## Manual PR walkthrough (4 Dec)
+
+- Opened a green PR and a deliberately red PR by hand to learn the flow: branch, push, `gh pr create`, `gh pr checks --watch`, merge.
+- The red PR showed the `protect-main` ruleset blocking the merge until `build-and-test` passes.
