@@ -42,4 +42,3 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 
 - Opened a green PR and a deliberately red PR by hand to learn the flow: branch, push, `gh pr create`, `gh pr checks --watch`, merge.
 - The red PR showed the `protect-main` ruleset blocking the merge until `build-and-test` passes.
-
