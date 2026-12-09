@@ -485,3 +485,11 @@ $RECYCLE.BIN/
 .nodeterm/
 private-readme.md
 evidence/
+
+# Terraform: state lives in S3, never in git. The lock file is committed.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*_override.tf
+crash.log

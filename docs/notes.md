@@ -42,3 +42,18 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 
 - Opened a green PR and a deliberately red PR by hand to learn the flow: branch, push, `gh pr create`, `gh pr checks --watch`, merge.
 - The red PR showed the `protect-main` ruleset blocking the merge until `build-and-test` passes.
+
+## #4 EKS and ECR in Terraform, ephemeral cluster (7 Dec)
+
+- `infra/bootstrap` (long-lived, applied once): S3 state bucket (versioned, native `use_lockfile` locking), ECR repo with a keep-10 lifecycle policy, GitHub OIDC provider and a deploy role that only `main` can assume. `infra/cluster` (ephemeral): VPC with two public subnets and no NAT gateway, EKS 1.37 with access-entry auth, one `t3.small` managed node, and an admin access entry for the Identity Center role. `scripts/up.sh` / `scripts/down.sh` apply and destroy it.
+- First run: `up.sh` created 17 resources and the node went `Ready` on v1.37.1. After `down.sh`, the only things left were the ECR repo and the state bucket, both tagged `Project=agentic-platform-lab`.
+- Cost: **$0.06** month to date in Cost Explorer for December, which covers one up/down session plus the bootstrap resources. Cost Explorer showed ~$0.00 on the day itself, because figures lag by up to a day.
+- Azure mapping: VPC ≈ VNet, internet gateway + route table ≈ the default internet route, IAM role ≈ managed identity, EKS access entry ≈ AKS RBAC role assignment, OIDC provider + role trust policy ≈ Entra federated credential.
+- Surprises:
+  - Bootstrap chicken-and-egg: the state bucket can't hold its own state before it exists. The first apply ran on local state via a temporary, gitignored `backend_override.tf`. That file was then removed, and `terraform init -migrate-state` moved the state into the bucket.
+  - `bash` in PowerShell starts WSL, not Git Bash, so the scripts have to be run from Git Bash.
+  - Docker Desktop's kubectl 1.34 shadowed the winget kubectl 1.37 on `PATH`. Fixed by prepending the winget path in `$PROFILE`.
+  - The console region must be eu-west-1 to see the cluster. The access portal lists accounts, not resources. Resource Explorer indexes were all LOCAL, so a cross-region search needs an aggregator index.
+  - The Billing console stayed blocked under `AdministratorAccess` until root turned on "IAM user and role access to Billing information".
+  - EKS has no free control-plane tier: $0.10/h on standard support and $0.50/h on extended support. Hence the ephemeral cluster.
+- Screenshots to take: `kubectl get nodes` after `up.sh`, the empty EKS cluster list after `down.sh`, and Cost Explorer grouped by service (account ID redacted).
