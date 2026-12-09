@@ -6,14 +6,18 @@ on:
   push:
     branches: [main]
 
-# Least privilege: the job only reads the repo. Deploy jobs in #5 will add id-token: write for OIDC.
+# Least privilege: jobs only read the repo. The deploy job adds id-token: write for OIDC.
 permissions:
   contents: read
 
-# A new push to the same PR cancels the run still in progress.
+# A new push to the same PR cancels the run still in progress. Runs on main queue instead,
+# so a deploy is never cut off halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CLUSTER_NAME: agentic-platform-lab
 
 jobs:
   build-and-test:
@@ -27,3 +31,60 @@ jobs:
 
       - name: Test
         run: dotnet test
+
+      # Catches a broken Dockerfile before the merge that would deploy it.
+      - name: Build image
+        run: docker build src/Api
+
+  deploy:
+    needs: build-and-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets the job request a GitHub OIDC token to exchange for AWS credentials
+    env:
+      IMAGE: ${{ vars.ECR_REPOSITORY_URL }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # No AWS keys: the OIDC token is exchanged for temporary credentials of the deploy role,
+      # whose trust policy only accepts this repo's main branch.
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Build and push image
+        run: |
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${IMAGE%%/*}"
+          docker build -t "$IMAGE" src/Api
+          docker push "$IMAGE"
+
+      # The cluster is ephemeral (scripts/up.sh / down.sh). When it's down, the image is still
+      # pushed and the deploy is skipped; any other error fails the job.
+      - name: Check the cluster is up
+        id: cluster
+        run: |
+          if aws eks describe-cluster --name "$CLUSTER_NAME" > /dev/null 2> err.txt; then
+            echo "up=true" >> "$GITHUB_OUTPUT"
+          elif grep -q ResourceNotFoundException err.txt; then
+            echo "up=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cluster $CLUSTER_NAME is down, skipping deploy. Image pushed: $IMAGE"
+          else
+            cat err.txt
+            exit 1
+          fi
+
+      - name: Deploy
+        if: steps.cluster.outputs.up == 'true'
+        run: |
+          aws eks update-kubeconfig --name "$CLUSTER_NAME"
+          sed "s|image: IMAGE|image: $IMAGE|" deploy/api.yaml | kubectl apply -f -
+          kubectl -n api rollout status deployment/api --timeout=3m
+
+      - name: Smoke test /health
+        if: steps.cluster.outputs.up == 'true'
+        run: |
+          kubectl -n api port-forward service/api 8080:80 &
+          curl --fail --silent --retry 5 --retry-connrefused --retry-delay 2 http://localhost:8080/health
