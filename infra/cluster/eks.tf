@@ -120,3 +120,29 @@ resource "aws_eks_access_policy_association" "sso_admin" {
     type = "cluster"
   }
 }
+
+# --- GitHub Actions deploy access --------------------------------------------
+# The deploy role (github-deploy) lives in infra/bootstrap; GitHub OIDC gets the workflow into
+# AWS as that role, and this access entry lets it into the cluster. Edit rights in the api
+# namespace only, not cluster admin. Azure analogy: a namespace-scoped RoleBinding for the
+# pipeline's federated identity.
+
+data "aws_iam_role" "deploy" {
+  name = "github-deploy"
+}
+
+resource "aws_eks_access_entry" "deploy" {
+  cluster_name  = aws_eks_cluster.main.name
+  principal_arn = data.aws_iam_role.deploy.arn
+}
+
+resource "aws_eks_access_policy_association" "deploy" {
+  cluster_name  = aws_eks_cluster.main.name
+  principal_arn = aws_eks_access_entry.deploy.principal_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy"
+
+  access_scope {
+    type       = "namespace"
+    namespaces = ["api"]
+  }
+}

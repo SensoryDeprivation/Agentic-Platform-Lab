@@ -11,3 +11,6 @@ terraform apply
 
 aws eks update-kubeconfig --name "$(terraform output -raw cluster_name)" --region "$(terraform output -raw region)"
 kubectl get nodes
+
+# The deploy role can only edit inside this namespace, so it has to exist before the first deploy.
+kubectl apply -f ../../deploy/namespace.yaml

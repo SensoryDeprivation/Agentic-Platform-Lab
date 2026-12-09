@@ -1,0 +1,6 @@
+# Applied by scripts/up.sh as cluster admin. The deploy role's access entry is scoped to this
+# namespace and can't create namespaces itself.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: api
