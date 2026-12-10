@@ -57,3 +57,16 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
   - The Billing console stayed blocked under `AdministratorAccess` until root turned on "IAM user and role access to Billing information".
   - EKS has no free control-plane tier: $0.10/h on standard support and $0.50/h on extended support. Hence the ephemeral cluster.
 - Screenshots to take: `kubectl get nodes` after `up.sh`, the empty EKS cluster list after `down.sh`, and Cost Explorer grouped by service (account ID redacted).
+
+## #5 Deploy to EKS via GitHub OIDC (9–10 Dec)
+
+- `ci.yml` gained a `deploy` job on push to `main`: `id-token: write`, `aws-actions/configure-aws-credentials@v6` assumes `github-deploy`, pushes `<ECR>:<sha>`, applies `deploy/api.yaml` (Deployment + ClusterIP Service in namespace `api`), waits for the rollout and curls `/health` through `kubectl port-forward`. If the cluster is down it pushes the image and skips the deploy with a notice. No secrets in the repo, only three repo variables.
+- `infra/cluster` grew to 19 resources: an EKS access entry for the deploy role with `AmazonEKSEditPolicy` scoped to namespace `api`. Azure analogy: a namespace-scoped AKS RBAC role assignment for the pipeline's managed identity.
+- Result: run 48382135823 on `fd6c415` went green on its third attempt, with `deployment "api" successfully rolled out` and `{"status":"ok"}`. `/health` answered from my machine too, and ECR holds the SHA-tagged image. `down.sh` destroyed all 19 resources.
+- Surprises:
+  - The first deploy failed with `Not authorized to perform sts:AssumeRoleWithWebIdentity`. The repo has **immutable OIDC subject claims** (`use_immutable_subject: true`), so GitHub sends `repo:SensoryDeprivation@44586327/Agentic-Platform-Lab@1464505549:ref:refs/heads/main`, not the plain `owner/repo` form the trust policy expected. The ID form is also safer: a re-created repo with the same name can't assume the role. Fix: copy `sub_claim_prefix` from `gh api repos/{owner}/{repo}/actions/oidc/customization/sub` into `github_repo`.
+  - The second attempt failed too, on a retyped repo ID missing its last digit. CloudTrail logs failed `AssumeRoleWithWebIdentity` calls with the exact `sub` in `userIdentity.userName`, which is the fastest way to compare against the trust policy. Lesson: copy IDs, don't retype them.
+  - `gh run rerun <id> --failed` re-runs only the failed job on the same commit, so a trust-policy fix needs no new push. Bootstrap is applied by hand, so the fix was live before its PR.
+  - ECR shows two untagged entries next to each tagged push: buildx's image index points at the platform image and a provenance attestation. Don't expire them with an "untagged" lifecycle rule.
+  - Account IDs aren't secret (repo variables show them in plain text), but `docs/images/` is public, so screenshots stay redacted.
+- Screenshots: the CI run with both jobs green, the deploy log (OIDC assume and smoke test), `kubectl -n api get deploy,pods,svc` with curl, and the Actions Variables and Secrets tabs (account ID redacted).
