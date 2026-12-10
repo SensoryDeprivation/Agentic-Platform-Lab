@@ -4,7 +4,7 @@ Live version: https://claude.ai/artifact/JgzfCHQzMbK3hXMVNLhn9y (this file is a 
 
 ## Intent
 
-By 27 Dec 2026, this public repo shows working, hands-on experience with the agentic-engineering skills that
+By 27 Dec 2026 (a target, moved to 3 Jan 2027 on 10 Dec), this public repo shows working, hands-on experience with the agentic-engineering skills that
 Platform Engineering Manager roles ask for. A hiring manager can click through it in five minutes.
 
 **Success looks like:**
@@ -51,6 +51,11 @@ colleague's.
 | 2 | 7–13 Dec | Agentic dev | #6–#10 | An agent-authored PR merged |
 | 3 | 14–20 Dec | Specs and evals | #11–#14 | Evals gate prompt changes in CI |
 | 4 | 21–27 Dec | Metrics and story | #15–#16 | Repo and blog post public |
+
+**Re-planned 10 Dec:** Sprint 1's gate was met on 10 Dec, so Sprints 2–4 moved one week later: Sprint 2 to
+7–20 Dec, Sprint 3 to 21–27 Dec, Sprint 4 to 28 Dec – 3 Jan. 27 Dec was a target, not a deadline. Learning
+comes first, and more sprints can be added if needed. The table keeps the original dates so the retro can
+compare them.
 
 Sprints 2 and 3 cover the real gaps (agents and evals). If time runs short, cut from Sprint 4, not from those.
 
