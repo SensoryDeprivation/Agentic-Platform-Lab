@@ -88,7 +88,7 @@ Full user stories and acceptance criteria are in the GitHub issues.
 - [x] Add issues #1–#16 to the board
 - [x] Board: add Backlog / Ready / In review to Status; add Sprint (iteration) and Size fields; enable Auto-add
 - [x] Ruleset on `main`: require PR, block force pushes and deletions (status checks added with #3)
-- [ ] AWS account: root MFA, IAM Identity Center admin user, `aws sso login` profile, $35 budget alert
+- [x] AWS account: root MFA, IAM Identity Center admin user, `aws sso login` profile, $35 budget alert
 - [ ] Sprint 2: run `/install-github-app` in Claude Code to install the Claude GitHub Action
 
 **OIDC in one paragraph (issue #5):** in `infra/bootstrap`, create an IAM OIDC identity provider for
