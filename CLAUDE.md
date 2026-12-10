@@ -1,6 +1,7 @@
 # Agentic Platform Lab
 
-A four-week learning project (30 Nov – 27 Dec 2026). One public repo that shows hands-on experience with
+A learning project that started 30 Nov 2026. It was planned as four weeks, and the target end is now 3 Jan 2027.
+The dates are a goal, not a deadline: learning comes first. One public repo that shows hands-on experience with
 agentic engineering on an AWS/EKS platform: agents opening and fixing PRs, spec-driven development,
 agent evals, GitHub Actions with OIDC into AWS IAM, and DORA / DX Core 4 metrics.
 
