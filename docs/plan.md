@@ -93,8 +93,8 @@ Full user stories and acceptance criteria are in the GitHub issues.
 
 **OIDC in one paragraph (issue #5):** in `infra/bootstrap`, create an IAM OIDC identity provider for
 `token.actions.githubusercontent.com` (audience `sts.amazonaws.com`) and an IAM role whose trust policy only
-accepts subject `repo:SensoryDeprivation/Agentic-Platform-Lab:ref:refs/heads/main` (the match is case-sensitive,
-so use the repo's exact casing). Give the role ECR push rights, and in `infra/cluster` an EKS access entry so it
+accepts subject `repo:SensoryDeprivation@44586327/Agentic-Platform-Lab@1464505549:ref:refs/heads/main` (the repo
+uses immutable subject claims with owner and repo IDs; the match is exact and case-sensitive). Give the role ECR push rights, and in `infra/cluster` an EKS access entry so it
 can deploy. In the workflow set `permissions: id-token: write` and use `aws-actions/configure-aws-credentials`
 with `role-to-assume` and `aws-region` (repo variables, not secrets). Azure equivalent: Entra app registration +
 federated credential + AcrPush and AKS RBAC roles.
