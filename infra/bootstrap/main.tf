@@ -71,9 +71,7 @@ resource "aws_iam_openid_connect_provider" "github" {
   # No thumbprint_list: AWS validates GitHub's certificate against its trusted CAs.
 }
 
-# Shared by the deploy role and the Claude agent role: both run from workflows on main.
-# issue_comment workflows always run from the default branch, so @claude gets the same sub.
-data "aws_iam_policy_document" "github_main_trust" {
+data "aws_iam_policy_document" "deploy_trust" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
 
@@ -100,7 +98,7 @@ data "aws_iam_policy_document" "github_main_trust" {
 
 resource "aws_iam_role" "deploy" {
   name               = "github-deploy"
-  assume_role_policy = data.aws_iam_policy_document.github_main_trust.json
+  assume_role_policy = data.aws_iam_policy_document.deploy_trust.json
 }
 
 data "aws_iam_policy_document" "deploy" {
@@ -137,39 +135,4 @@ resource "aws_iam_role_policy" "deploy" {
   name   = "ecr-push-eks-describe"
   role   = aws_iam_role.deploy.id
   policy = data.aws_iam_policy_document.deploy.json
-}
-
-# --- Claude agent (issue #6) -------------------------------------------------
-# The @claude workflow calls Claude on Bedrock with this role's temporary credentials, so no
-# model API key is stored anywhere. Azure analogy: a second federated credential on its own app
-# registration, scoped to Azure OpenAI instead of ACR/AKS.
-
-resource "aws_iam_role" "claude_agent" {
-  name               = "github-claude-agent"
-  assume_role_policy = data.aws_iam_policy_document.github_main_trust.json
-}
-
-data "aws_iam_policy_document" "claude_agent" {
-  # EU cross-region inference profiles (eu.anthropic.*) route each request to an EU region, so
-  # the role needs the profile in this region plus the underlying model in any EU region.
-  statement {
-    sid     = "InvokeClaudeInEu"
-    actions = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
-    resources = [
-      "arn:aws:bedrock:${var.region}:${local.account_id}:inference-profile/eu.anthropic.*",
-      "arn:aws:bedrock:eu-*::foundation-model/anthropic.*",
-    ]
-  }
-
-  statement {
-    sid       = "ReadInferenceProfiles"
-    actions   = ["bedrock:GetInferenceProfile", "bedrock:ListInferenceProfiles"]
-    resources = ["*"]
-  }
-}
-
-resource "aws_iam_role_policy" "claude_agent" {
-  name   = "bedrock-invoke-claude"
-  role   = aws_iam_role.claude_agent.id
-  policy = data.aws_iam_policy_document.claude_agent.json
 }
