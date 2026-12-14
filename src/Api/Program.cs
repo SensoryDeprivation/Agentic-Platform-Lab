@@ -1,7 +1,17 @@
+using System.Reflection;
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
 // Liveness probe for Kubernetes and the CI smoke test.
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+
+// Reports which build is running; the informational version carries the semver and, when
+// the SDK stamps it, the source revision.
+app.MapGet("/version", () => Results.Ok(new
+{
+    version = typeof(Program).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+}));
 
 app.Run();

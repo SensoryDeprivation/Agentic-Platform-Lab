@@ -70,3 +70,8 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
   - ECR shows two untagged entries next to each tagged push: buildx's image index points at the platform image and a provenance attestation. Don't expire them with an "untagged" lifecycle rule.
   - Account IDs aren't secret (repo variables show them in plain text), but `docs/images/` is public, so screenshots stay redacted.
 - Screenshots: the CI run with both jobs green, the deploy log (OIDC assume and smoke test), `kubectl -n api get deploy,pods,svc` with curl, and the Actions Variables and Secrets tabs (account ID redacted).
+
+## #37 GET /version (14 Dec)
+
+- Added `GET /version` returning `{ "version": <assembly informational version> }`, plus `VersionEndpointTests` next to the health test.
+- Screenshot to take: `curl` of `/version` against the deployed API.
