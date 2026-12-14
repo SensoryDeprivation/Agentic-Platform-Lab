@@ -1,0 +1,45 @@
+name: Claude
+
+# A comment that mentions @claude on an issue (or a PR conversation) starts Claude Code, which
+# works on a branch and links a PR. The action only responds to users with write access.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  claude:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # caps Bedrock spend if the agent loops
+    permissions:
+      contents: write # push the agent's branch
+      pull-requests: write
+      issues: write # reply on the issue
+      id-token: write # OIDC: AWS credentials for Bedrock, and the Claude GitHub App token
+      actions: read # lets the agent read CI results
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      # So the agent can build and test its change before pushing.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # No model API key: the OIDC token is exchanged for the github-claude-agent role, which may
+      # only invoke Claude on Bedrock. Its trust policy only accepts this repo's main branch.
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_CLAUDE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          use_bedrock: "true"
+          claude_args: >-
+            --model ${{ vars.CLAUDE_BEDROCK_MODEL }}
+            --allowedTools "Bash(dotnet build:*),Bash(dotnet test:*)"
