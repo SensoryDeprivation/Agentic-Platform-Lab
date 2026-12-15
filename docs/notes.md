@@ -79,7 +79,7 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 - Surprises:
   - First plan was Bedrock via GitHub OIDC, to keep the no-secrets rule. Dropped over Claude model access problems on Bedrock in eu-west-1; the IAM role was never applied and the commit was reverted. The subscription token is the one deliberate exception to "OIDC only".
   - `issue_comment` workflows run from the default branch, so nothing triggers until the workflow is on `main`. It can't be tested from the PR branch.
-  - The action pushes a branch and posts a "Create PR" link; a human opens the PR. #38's body lost the `Closes #37` the link prefilled, so #37 had to be closed by hand.
+  - The action pushes a branch and posts a "Create PR" link; a human opens the PR. #38 was opened with the empty PR template instead, and `Closes #` became `Closes 37`. Without the `#` it's plain text, not a closing keyword, so #37 had to be closed by hand. Lesson: open the PR from the agent's link, or check `Closes #<n>` in the preview before creating it.
   - Any comment containing `@claude` triggers a run: my closing note on #37 started a second, 37 s run that changed nothing. Claude's own replies show up as 1 s `skipped` runs.
   - The agent followed CLAUDE.md and wrote its own `docs/notes.md` entry for #37.
 
