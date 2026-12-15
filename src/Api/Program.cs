@@ -14,4 +14,7 @@ app.MapGet("/version", () => Results.Ok(new
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
 }));
 
+// Small practice endpoint: greets the caller by name.
+app.MapGet("/hello/{name}", (string name) => Results.Ok(new { message = $"Hello, {name}!" }));
+
 app.Run();
