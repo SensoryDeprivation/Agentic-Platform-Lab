@@ -91,3 +91,8 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 
 - Added `GET /version` returning `{ "version": <assembly informational version> }`, plus `VersionEndpointTests` next to the health test.
 - Screenshot to take: `curl` of `/version` against the deployed API.
+
+## #40 GET /hello/{name} (15 Dec)
+
+- Added `GET /hello/{name}` returning `{ "message": "Hello, <name>!" }`, plus `HelloEndpointTests` next to the health test.
+- Screenshot to take: `curl` of `/hello/adam` against the deployed API.
