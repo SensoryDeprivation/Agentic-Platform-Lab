@@ -71,6 +71,22 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
   - Account IDs aren't secret (repo variables show them in plain text), but `docs/images/` is public, so screenshots stay redacted.
 - Screenshots: the CI run with both jobs green, the deploy log (OIDC assume and smoke test), `kubectl -n api get deploy,pods,svc` with curl, and the Actions Variables and Secrets tabs (account ID redacted).
 
+## #6 @claude on an issue opens a PR (14 Dec)
+
+- `.github/workflows/claude.yml` (PR #36): an `issue_comment` mentioning `@claude` runs `anthropics/claude-code-action@v1` after `setup-dotnet` (10.0.x), with `contents`/`pull-requests`/`issues: write`, `id-token: write` (Claude GitHub App token exchange) and `actions: read`. Tools limited to `dotnet build`/`dotnet test`, 30 min timeout.
+- Auth: long-lived Claude subscription token from `claude setup-token`, stored as `CLAUDE_CODE_OAUTH_TOKEN`, the repo's only secret.
+- Proof: issue #37 (`GET /version`) → `@claude` comment → run 49349333775 took **1m 4s**: endpoint, test, `dotnet test` green, notes entry, pushed branch `claude/issue-37-…` → PR #38 → CI green → merged as-is (one commit, no changes needed).
+- Surprises:
+  - First plan was Bedrock via GitHub OIDC, to keep the no-secrets rule. Dropped over Claude model access problems on Bedrock in eu-west-1; the IAM role was never applied and the commit was reverted. The subscription token is the one deliberate exception to "OIDC only".
+  - `issue_comment` workflows run from the default branch, so nothing triggers until the workflow is on `main`. It can't be tested from the PR branch.
+  - The action pushes a branch and posts a "Create PR" link; a human opens the PR. #38's body lost the `Closes #37` the link prefilled, so #37 had to be closed by hand.
+  - Any comment containing `@claude` triggers a run: my closing note on #37 started a second, 37 s run that changed nothing. Claude's own replies show up as 1 s `skipped` runs.
+  - The agent followed CLAUDE.md and wrote its own `docs/notes.md` entry for #37.
+
+![Issue #37 with its acceptance criteria](images/6-issue-37.png)
+![Claude workflow runs](images/6-claude-runs.png)
+![The Claude job's steps](images/6-claude-job.png)
+
 ## #37 GET /version (14 Dec)
 
 - Added `GET /version` returning `{ "version": <assembly informational version> }`, plus `VersionEndpointTests` next to the health test.
