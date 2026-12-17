@@ -53,6 +53,23 @@ The full intent, backlog and plan live in `docs/plan.md`. Read it when scope is 
   `infra/cluster`). Public subnets, no NAT gateway, one small node. Budget alert at $35/month.
 - Don't add LangGraph, Temporal or multi-cluster setups: they're out of scope.
 
+## Review rules
+
+The agent reviewer (`.github/workflows/claude-review.yml`) checks every PR against these rules and the hard
+rules above. It reads this file from the PR's base branch, so a change here applies from the next PR on.
+
+- PR body: the first line is `Closes #<n>` with the `#` (without it the issue doesn't close on merge), and the
+  acceptance criteria that were met are ticked. `Refs #<n>` is fine for a PR that doesn't finish an issue.
+- Scope: one issue per PR. Flag changes the issue doesn't ask for.
+- Secrets: no keys, tokens, account IDs or SSO URLs in code, docs or screenshots. AWS auth in workflows is OIDC.
+- Tests: a new endpoint or behaviour comes with an xUnit test, one test class per endpoint in its own file.
+- Workflows: `permissions` set per job, no wider than needed; actions pinned to a major version.
+- Terraform: changes stay inside the cost rules (no NAT gateway, cluster stays ephemeral). Flag anything that
+  outlives `scripts/down.sh` or bills by the hour.
+- How to comment: inline comments on the exact lines, only for real problems, each with the fix. One short
+  summary comment at the end. No praise and no restating the diff. If nothing is wrong, say so in one line.
+  When an AWS concept is involved, name the Azure equivalent in a few words.
+
 ## Useful commands
 
 ```bash
