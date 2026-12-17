@@ -1,0 +1,48 @@
+name: Claude review
+
+# Claude reviews every pull request against the "Review rules" in CLAUDE.md and leaves inline comments
+# plus one summary comment. It only comments: it never approves, blocks or pushes, and it isn't a
+# required check in protect-main.
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# A new push to the PR cancels the review of the previous push.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    # Drafts wait until they're ready. Dependabot PRs are skipped: their runs get no Actions secrets,
+    # and the action doesn't accept bot authors by default (issue #8 handles those).
+    if: github.event.pull_request.draft == false && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # inline and summary comments
+      id-token: write # the action exchanges an OIDC token for the Claude GitHub App's token
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request against the "Review rules" and "Hard rules" sections of CLAUDE.md.
+            The PR branch is checked out in the working directory. Read the PR body with `gh pr view`
+            and the change with `gh pr diff`.
+            Put each problem as an inline comment with mcp__github_inline_comment__create_inline_comment,
+            then post one summary comment with `gh pr comment`. Only post GitHub comments.
+          # Read-only on the repo: it can read the PR and comment, but not build, run or push anything.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
