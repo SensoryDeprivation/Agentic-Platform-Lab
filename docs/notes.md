@@ -96,3 +96,11 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 
 - Added `GET /hello/{name}` returning `{ "message": "Hello, <name>!" }`, plus `HelloEndpointTests` next to the health test.
 - Screenshot to take: `curl` of `/hello/adam` against the deployed API.
+
+## #9 Agent reviewer on every PR (17 Dec)
+
+- `.github/workflows/claude-review.yml` (PR #42): on every PR (opened, new commits, ready for review, reopened), `anthropics/claude-code-action@v1` reviews the change against the **Review rules** in CLAUDE.md and posts inline comments plus one summary comment. It has read-only tools (`gh pr view`/`diff`/`comment` and inline comments) and isn't a required check. Drafts and Dependabot PRs are skipped, and a new push cancels the previous review.
+- Surprises:
+  - On #42 the `review` check went green in 13 s without reviewing anything. The action refuses to get its app token while the workflow file differs from the default branch ("Workflow validation failed … identical content to the version on the repository's default branch"), logs a warning and exits successfully. A green check isn't proof: look for the comment. Any PR that edits `claude-review.yml` won't be reviewed either.
+  - The action restores CLAUDE.md from the PR's base branch before Claude starts, so rule changes only apply from the next PR on.
+- Screenshots to take: the review comment on the notes PR, and the `Claude review` check in its checks list.
