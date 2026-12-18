@@ -104,3 +104,22 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
   - On #42 the `review` check went green in 13 s without reviewing anything. The action refuses to get its app token while the workflow file differs from the default branch ("Workflow validation failed … identical content to the version on the repository's default branch"), logs a warning and exits successfully. A green check isn't proof: look for the comment. Any PR that edits `claude-review.yml` won't be reviewed either.
   - The action restores CLAUDE.md from the PR's base branch before Claude starts, so rule changes only apply from the next PR on.
 - Screenshots to take: the review comment on the notes PR, and the `Claude review` check in its checks list.
+
+## #7 Red CI on a PR starts an agent fix (18 Dec)
+
+- Design change before building: the issue asked for "an agent PR". I chose a `fix` job inside `ci.yml` that commits the fix to the *same* PR instead, and reworded the ACs to match. Reason: `protect-main` already requires `build-and-test`, so a red PR can't merge, and the fix belongs on the PR that broke. Rejected: the `workflow_run` + new-PR pattern from the action's `ci-failure-auto-fix.yml` example.
+- `.github/workflows/ci.yml` (PR #44, follow-up PR #46): the `fix` job needs `build-and-test` and runs on `failure()`, only for same-repo, non-Dependabot PRs, and not when `github.actor` is `claude[bot]`. Claude reproduces the failure, makes the smallest fix (never deletes or weakens a test), commits `fix: …`, pushes, and explains it in one PR comment. Permissions for this job only: `contents`/`pull-requests: write`, `id-token: write`, `actions: read`; 15 min timeout.
+- How it avoids looping: the agent's push starts a new CI run whose actor is `claude[bot]`, so the `fix` condition is false. That gives one attempt per human push with no stored state. "Re-run jobs" keeps the original actor, so re-running the agent's run doesn't start a second attempt either.
+- Proof 1, PR #45: greeting changed "Hello" → "Hi" in the code, not the test. Run 50351830337: `build-and-test` red → `fix` (91 s) committed `a63c284 fix: restore Hello greeting`, test untouched. Its comment noted the test and these notes both say "Hello", so the code was wrong. Run 50352316139, actor `claude[bot]`: green, `fix` skipped.
+- Proof 2, PR #47, after #46: same break. The agent's commit had no attribution, the reviewer ran on the agent's push, and the loop behaved as before.
+- Surprises:
+  - **Concurrency.** With the old workflow-level `cancel-in-progress`, the agent's own push would have cancelled the run its job was in. Cancelling moved to the `build-and-test` job, and `deploy` got its own queue.
+  - **Checkout.** A `pull_request` run checks out a merge commit that can't be pushed to. The job checks out `github.head_ref`.
+  - **Push credentials.** `persist-credentials: false` keeps `GITHUB_TOKEN` out of git's config, so the push goes out with the Claude app's token. `GITHUB_TOKEN` pushes never start workflows; the app token's push did.
+  - **Push rule.** The PR #44 review flagged `Bash(git push:*)`: the agent could push to, overwrite or delete any unprotected branch. Now it's an exact rule, `Bash(git push origin HEAD)`, and the agent's push still worked.
+  - **Reviewer vs. bots.** Proof 1 broke the reviewer: "Workflow initiated by non-human actor: claude (type: Bot)". `allowed_bots: claude` fixed it; the action strips `[bot]` and ignores case before comparing.
+  - **Attribution.** The agent's first commit carried `Co-Authored-By: Claude …` and its comment a "Generated with Claude Code" footer. With an explicit `prompt`, those come from Claude Code's own defaults, so passing `settings: '{"attribution": {"commit": "", "pr": ""}}'` removed both. Proof 2 confirmed it.
+  - Agent commits are authored by `github-actions[bot]` (the action sets that git identity), but the run actor is `claude[bot]`. The loop guard reads the actor.
+  - On proof 2 the reviewer saw an empty net diff after the fix and guessed the agent's push "may not have landed yet". It reviews the whole PR, not the commit, so self-cancelling proof PRs confuse it. That's harmless here.
+  - The Claude GitHub App can't write `.github/workflows/`, so a red run caused by a workflow file gets a comment, not a fix.
+- Screenshots to take: PR #45 timeline (✗ then ✓), run 50351830337 graph (`build-and-test` red, `fix` green), run 50352316139 header "triggered by claude[bot]" with `fix` skipped, the agent's comment on #47.
