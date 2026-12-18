@@ -10,18 +10,17 @@ on:
 permissions:
   contents: read
 
-# A new push to the same PR cancels the run still in progress. Runs on main queue instead,
-# so a deploy is never cut off halfway.
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 env:
   CLUSTER_NAME: agentic-platform-lab
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    # A new push to the same PR cancels the test run still in progress. Set per job, not per workflow,
+    # so the fix agent's own push can't cancel the fix job that made it.
+    concurrency:
+      group: ci-test-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -40,6 +39,10 @@ jobs:
     needs: build-and-test
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    # Deploys on main queue instead, so a deploy is never cut off halfway.
+    concurrency:
+      group: ci-deploy-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write # lets the job request a GitHub OIDC token to exchange for AWS credentials
@@ -88,3 +91,52 @@ jobs:
         run: |
           kubectl -n api port-forward service/api 8080:80 &
           curl --fail --silent --retry 5 --retry-connrefused --retry-delay 2 http://localhost:8080/health
+
+  # When the tests fail on a PR, Claude reproduces the failure, commits a minimal fix to the PR branch
+  # and explains it in a PR comment. Its push starts a new CI run, which this job skips (actor is
+  # claude[bot]), so there is one fix attempt per push.
+  fix:
+    needs: build-and-test
+    # Skipped for fork PRs (their code mustn't run with the Claude token), Dependabot PRs (issue #8)
+    # and runs started by the agent's own push (the loop guard).
+    if: >-
+      failure() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'dependabot/') &&
+      github.actor != 'claude[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # stops a looping agent from using up the subscription's usage
+    permissions:
+      contents: write # push the fix to the PR branch
+      pull-requests: write # explain the fix in a PR comment
+      id-token: write # the action exchanges an OIDC token for the Claude GitHub App's token
+      actions: read # lets the agent read CI results
+    steps:
+      # The PR branch itself, not the merge commit a pull_request run checks out by default. No stored
+      # credentials: a push with GITHUB_TOKEN wouldn't start a new CI run, the app token's push does.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            CI failed on this pull request. The PR branch is checked out in the working directory.
+            1. Reproduce the failure with `dotnet test`, and `docker build src/Api` if the tests pass.
+            2. Make the smallest change that fixes it. Don't touch anything unrelated.
+            3. Decide whether the code or the test is wrong. Never delete, skip or weaken a test to make it pass.
+            4. Run `dotnet test` again, then commit with a message starting `fix:` and push with exactly `git push origin HEAD`.
+            5. Post one comment with `gh pr comment`: what broke, why, and what you changed.
+            If you can't fix it, post a comment saying what you found and push nothing.
+          claude_args: |
+            --allowedTools "Edit,Write,Read,Glob,Grep,Bash(dotnet build:*),Bash(dotnet test:*),Bash(docker build:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin HEAD),Bash(git status:*),Bash(git diff:*),Bash(gh pr comment:*),Bash(gh pr view:*)"
