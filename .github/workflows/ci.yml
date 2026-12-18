@@ -135,8 +135,8 @@ jobs:
             1. Reproduce the failure with `dotnet test`, and `docker build src/Api` if the tests pass.
             2. Make the smallest change that fixes it. Don't touch anything unrelated.
             3. Decide whether the code or the test is wrong. Never delete, skip or weaken a test to make it pass.
-            4. Run `dotnet test` again, then commit with a message starting `fix:` and push to the current branch.
+            4. Run `dotnet test` again, then commit with a message starting `fix:` and push with exactly `git push origin HEAD`.
             5. Post one comment with `gh pr comment`: what broke, why, and what you changed.
             If you can't fix it, post a comment saying what you found and push nothing.
           claude_args: |
-            --allowedTools "Edit,Write,Read,Glob,Grep,Bash(dotnet build:*),Bash(dotnet test:*),Bash(docker build:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git status:*),Bash(git diff:*),Bash(gh pr comment:*),Bash(gh pr view:*)"
+            --allowedTools "Edit,Write,Read,Glob,Grep,Bash(dotnet build:*),Bash(dotnet test:*),Bash(docker build:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin HEAD),Bash(git status:*),Bash(git diff:*),Bash(gh pr comment:*),Bash(gh pr view:*)"
