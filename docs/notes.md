@@ -123,3 +123,18 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
   - On proof 2 the reviewer saw an empty net diff after the fix and guessed the agent's push "may not have landed yet". It reviews the whole PR, not the commit, so self-cancelling proof PRs confuse it. That's harmless here.
   - The Claude GitHub App can't write `.github/workflows/`, so a red run caused by a workflow file gets a comment, not a fix.
 - Screenshots to take: PR #45 timeline (✗ then ✓), run 50351830337 graph (`build-and-test` red, `fix` green), run 50352316139 header "triggered by claude[bot]" with `fix` skipped, the agent's comment on #47.
+
+## #8 Security advisory starts an agent fix (19 Dec)
+
+- Design: Dependabot opens the security PR. The `fix` job from #7 now also runs on Dependabot PRs and repairs the PR only if the bump breaks CI, and the reviewer reviews them too. Rejected: a scheduled job polling the alerts API so Claude makes the bump; Actions has no Dependabot-alert event, and Dependabot already does the bump well.
+- PR #49: `ci.yml` `fix` lost its `dependabot/` exclusion and gained `allowed_bots: dependabot`; `claude-review.yml` lost its `dependabot[bot]` skip and has `allowed_bots: claude,dependabot`. Trigger: `Newtonsoft.Json 12.0.1` (GHSA-5crp-9r3c-p9vr) pinned, unused, in `src/Api/Api.csproj`; the notes PR removes it again.
+- Repo settings, by hand: Dependabot alerts and security updates on; a new token from `claude setup-token` stored as `CLAUDE_CODE_OAUTH_TOKEN` in both the Actions and the Dependabot secret stores.
+- Proof: alert GHSA-5crp-9r3c-p9vr → Dependabot update run 50525212185 → PR #50 `Bump Newtonsoft.Json from 12.0.1 to 13.0.1`. CI run 50525362374: `build-and-test` green, `fix` skipped. Review run 50525362372 ran for real and flagged the now-stale "Deliberately vulnerable" comment. Merged; the alert closed as fixed. The repair path on a Dependabot PR is wired but not exercised, because the bump broke nothing; #7 proved the repair itself.
+- Surprises:
+  - Dependabot runs are treated like fork PRs: read-only `GITHUB_TOKEN` (the job's `permissions` can raise it) and only Dependabot secrets. Same secret name in both stores; GitHub picks the store by who started the run. Azure DevOps equivalent: fork builds that can't see protected variable groups.
+  - The docs don't say whether `id-token: write` works on Dependabot runs. It does: the review on #50 got the Claude app token.
+  - Pinning 12.0.1 in the test project failed restore with NU1605 (downgrade): the test SDK already pulls Newtonsoft 13.0.3. NuGet audit flags the advisory at restore (NU1903) before GitHub does.
+  - The alert comes from the dependency-graph scan, the PR from a separate "Dependabot Updates" run minutes later (`gh run list --event dynamic`). It bumped to 13.0.1, the lowest fixed version, not the latest.
+  - GitHub secrets are write-only, so the old token couldn't be copied, only replaced.
+  - Dependabot PR bodies carry upstream release notes, which the reviewer reads: a prompt-injection surface, limited by the tool allowlists (comment-only reviewer, exact push rule for `fix`).
+- Screenshots to take: Dependabot alert (closed as fixed), PR #50 checks (review ran, fix skipped), the review's inline comment on #50, the Dependabot secrets page (names only).
