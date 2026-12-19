@@ -17,9 +17,9 @@ permissions:
 
 jobs:
   review:
-    # Drafts wait until they're ready. Dependabot PRs are skipped: their runs get no Actions secrets,
-    # and the action doesn't accept bot authors by default (issue #8 handles those).
-    if: github.event.pull_request.draft == false && github.actor != 'dependabot[bot]'
+    # Drafts wait until they're ready. Dependabot PRs are reviewed too: their runs only see Dependabot
+    # secrets, so CLAUDE_CODE_OAUTH_TOKEN is stored there as well.
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -34,9 +34,9 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # The CI fix agent (ci.yml) pushes as claude[bot]; the action refuses bot-started runs unless
-          # the bot is listed, so its fixes get reviewed too.
-          allowed_bots: claude
+          # The action refuses bot-started runs unless the bot is listed: the CI fix agent (ci.yml) pushes
+          # as claude[bot] and Dependabot opens its security PRs as dependabot[bot].
+          allowed_bots: claude,dependabot
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
