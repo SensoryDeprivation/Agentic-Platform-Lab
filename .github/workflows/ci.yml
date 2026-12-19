@@ -97,13 +97,14 @@ jobs:
   # claude[bot]), so there is one fix attempt per push.
   fix:
     needs: build-and-test
-    # Skipped for fork PRs (their code mustn't run with the Claude token), Dependabot PRs (issue #8)
-    # and runs started by the agent's own push (the loop guard).
+    # Skipped for fork PRs (their code mustn't run with the Claude token) and runs started by the
+    # agent's own push (the loop guard). Dependabot PRs are included: a security bump that breaks the
+    # build gets the same fix. Their runs only see Dependabot secrets, so CLAUDE_CODE_OAUTH_TOKEN is
+    # stored there too, and the permissions below lift their default read-only token.
     if: >-
       failure() &&
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      !startsWith(github.head_ref, 'dependabot/') &&
       github.actor != 'claude[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15 # stops a looping agent from using up the subscription's usage
@@ -130,6 +131,8 @@ jobs:
           # No Claude attribution in the agent's commits and comments (no Co-Authored-By trailer or
           # "Generated with" footer). Inline JSON, not a file path, so the session keeps auto mode.
           settings: '{"attribution": {"commit": "", "pr": ""}}'
+          # The action refuses runs started by a bot unless it's listed; Dependabot opens its PRs as one.
+          allowed_bots: dependabot
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
