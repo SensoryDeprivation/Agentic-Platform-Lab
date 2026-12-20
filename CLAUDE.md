@@ -47,7 +47,7 @@ The full intent, backlog and plan live in `docs/plan.md`. Read it when scope is 
   `aws-actions/configure-aws-credentials` with `role-to-assume` and `aws-region` as repo variables). No IAM
   access keys, in GitHub or locally: humans use IAM Identity Center (`aws sso login`).
 - No content from the owner's employer (M-KOPA): no internal code, repo names, standards text, hostnames or
-  screenshots. The AI.Skills material (issue #10) must be a generic rewrite.
+  screenshots.
 - Personal AWS account only. EKS bills $0.10/h for the control plane and can't be stopped, so the cluster is
   ephemeral: `scripts/up.sh` before a session, `scripts/down.sh` after (Terraform apply/destroy of
   `infra/cluster`). Public subnets, no NAT gateway, one small node. Budget alert at $35/month.
