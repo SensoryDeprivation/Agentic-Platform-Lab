@@ -48,7 +48,7 @@ colleague's.
 | Sprint | Dates | Theme | Issues | Gate (don't start the next sprint until met) |
 | --- | --- | --- | --- | --- |
 | 1 | 30 Nov – 6 Dec | Foundation | #1–#5 | API live on EKS, deployed via OIDC |
-| 2 | 7–13 Dec | Agentic dev | #6–#10 | An agent-authored PR merged |
+| 2 | 7–13 Dec | Agentic dev | #6–#9 | An agent-authored PR merged |
 | 3 | 14–20 Dec | Specs and evals | #11–#14 | Evals gate prompt changes in CI |
 | 4 | 21–27 Dec | Metrics and story | #15–#16 | Repo and blog post public |
 
@@ -75,7 +75,7 @@ it in the retro and start Sprint 2 anyway. Finish EKS later rather than let it e
 | 7 | Agentic dev | Red CI triggers an agent fix PR |
 | 8 | Agentic dev | Security advisory starts an agent fix |
 | 9 | Agentic dev | Agent reviewer on every PR |
-| 10 | Agentic dev | Public subset of AI.Skills plugin in the repo |
+| 10 | — | Dropped 20 Dec: not needed |
 | 11 | Spec-driven | Build /todos feature with GitHub Spec Kit |
 | 12 | Evals | 15+ golden eval cases |
 | 13 | Evals | LLM-judge rubric in Braintrust or promptfoo |
@@ -108,7 +108,7 @@ federated credential + AcrPush and AKS RBAC roles.
 
 | Risk | Mitigation |
 | --- | --- |
-| Employer IP (AI.Skills, internal standards) | Only a generic rewrite, or written OK first. Never copy internal content |
+| Employer IP (internal code, standards) | Never copy employer content |
 | Employer cloud account used by mistake | Personal AWS account only; check `aws sts get-caller-identity` before any apply |
 | EKS cost ($0.10/h control plane, can't be stopped) | Ephemeral cluster via `up.sh`/`down.sh`, public subnets, no NAT, one small node; $35 budget alert; fallback `kind` locally |
 | AWS learning curve eats Sprint 1 | Timebox: `kind` or ECS fallback if EKS isn't live by 6 Dec |
