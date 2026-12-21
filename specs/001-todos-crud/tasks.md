@@ -106,9 +106,9 @@ both errors have the same structure and each names the problem.
 
 ### Implementation for User Story 3
 
-- [ ] T020 [US3] In `src/Api/Todos.cs` map `PATCH /todos/{id}` using the T015 lookup helper: reuse the T014 validation in update mode (`title` and `done` both optional, `update_empty` only when neither is sent per plan P11, blank or null title is `title_required` per plan P12 and data-model.md `Todo.title`, `done` per data-model.md `Todo.done`); apply only the fields sent; return 200 with the updated todo or 404 `todo_not_found`
-- [ ] T021 [US3] In `src/Api/Todos.cs` map `POST /todos/{id}/complete` (no body) using the T015 lookup helper: set `done` to `true` (data-model.md `Todo.done`), return 200 with the todo also when it was already done, or 404 `todo_not_found`
-- [ ] T022 [US3] Run `dotnet test` and confirm all tests pass
+- [X] T020 [US3] In `src/Api/Todos.cs` map `PATCH /todos/{id}` using the T015 lookup helper: reuse the T014 validation in update mode (`title` and `done` both optional, `update_empty` only when neither is sent per plan P11, blank or null title is `title_required` per plan P12 and data-model.md `Todo.title`, `done` per data-model.md `Todo.done`); apply only the fields sent; return 200 with the updated todo or 404 `todo_not_found`
+- [X] T021 [US3] In `src/Api/Todos.cs` map `POST /todos/{id}/complete` (no body) using the T015 lookup helper: set `done` to `true` (data-model.md `Todo.done`), return 200 with the todo also when it was already done, or 404 `todo_not_found`
+- [X] T022 [US3] Run `dotnet test` and confirm all tests pass
 
 **Checkpoint**: The list tracks progress; todos can be changed, completed and reopened.
 

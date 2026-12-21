@@ -35,6 +35,21 @@ public class TodoStore
             return _todos.Find(t => t.Id == id);
         }
     }
+
+    // Replaces a todo with change(todo) in place, keeping its position; null if it doesn't exist.
+    public Todo? Update(Guid id, Func<Todo, Todo> change)
+    {
+        lock (_lock)
+        {
+            var index = _todos.FindIndex(t => t.Id == id);
+            if (index < 0)
+            {
+                return null;
+            }
+            _todos[index] = change(_todos[index]);
+            return _todos[index];
+        }
+    }
 }
 
 public static class TodoEndpoints
@@ -45,7 +60,7 @@ public static class TodoEndpoints
     {
         app.MapPost("/todos", async (HttpRequest request, TodoStore store) =>
         {
-            var (input, problems) = await ReadInputAsync(request, titleRequired: true);
+            var (input, problems) = await ReadInputAsync(request, isUpdate: false);
             if (problems.Count > 0)
             {
                 return InvalidInput(problems);
@@ -60,6 +75,37 @@ public static class TodoEndpoints
         app.MapGet("/todos/{id}", (string id, TodoStore store) =>
             Find(store, id) is { } todo ? Results.Ok(todo) : TodoNotFound());
 
+        // Partial update: only the fields sent change (FR-004).
+        app.MapPatch("/todos/{id}", async (string id, HttpRequest request, TodoStore store) =>
+        {
+            if (Find(store, id) is not { } existing)
+            {
+                return TodoNotFound();
+            }
+
+            var (input, problems) = await ReadInputAsync(request, isUpdate: true);
+            if (problems.Count > 0)
+            {
+                return InvalidInput(problems);
+            }
+
+            var updated = store.Update(existing.Id, todo => todo with
+            {
+                Title = input!.Title ?? todo.Title,
+                Done = input.Done ?? todo.Done,
+            });
+            return updated is null ? TodoNotFound() : Results.Ok(updated);
+        });
+
+        // A shortcut for setting done; completing a done todo succeeds (FR-005, Q8).
+        app.MapPost("/todos/{id}/complete", (string id, TodoStore store) =>
+        {
+            var updated = Guid.TryParse(id, out var guid)
+                ? store.Update(guid, todo => todo with { Done = true })
+                : null;
+            return updated is null ? TodoNotFound() : Results.Ok(updated);
+        });
+
         return app;
     }
 
@@ -72,8 +118,9 @@ public static class TodoEndpoints
 
     // Parses the body by hand rather than binding it, so every problem gets its own code and all of
     // them are reported together (research P1, P7; data-model.md validation summary).
+    // Create needs a title; an update needs at least one field (plan P11, P15).
     private static async Task<(TodoInput? Input, List<Problem> Problems)> ReadInputAsync(
-        HttpRequest request, bool titleRequired)
+        HttpRequest request, bool isUpdate)
     {
         JsonDocument document;
         try
@@ -123,9 +170,13 @@ public static class TodoEndpoints
                 }
             }
 
-            if (titleRequired && !titleSent)
+            if (!isUpdate && !titleSent)
             {
                 problems.Add(TitleRequired());
+            }
+            if (isUpdate && !body.EnumerateObject().Any())
+            {
+                problems.Add(new("update_empty", "An update must change the title, done or both."));
             }
 
             return (new TodoInput(title, done), problems);
