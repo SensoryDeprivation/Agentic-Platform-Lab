@@ -36,9 +36,11 @@ Codes are listed in [contracts/todos.md](./contracts/todos.md#error-codes).
 
 | Input | Rule | Code |
 |---|---|---|
-| Any body | Must be valid JSON | `body_malformed` |
-| Any body | No fields other than `title`, `done` | `field_unknown` (one per field) |
-| `title` on create | Required, not blank after trim | `title_required` |
+| Any body | Must be a JSON object; empty or non-object counts as malformed (P13) | `body_malformed` |
+| Any body | No fields other than `title`, `done`, matched case-sensitively (P14) | `field_unknown` (one per field) |
+| `title` on create | Required | `title_required` |
+| `title` anywhere | A JSON string or `null`; any other type is invalid (P13) | `title_invalid` |
+| `title` anywhere | Not blank or null after trim (also on update: P12) | `title_required` |
 | `title` anywhere | ≤ 200 characters after trim | `title_too_long` |
 | `done` | Must be `true` or `false` | `done_invalid` |
 | Update body | Must contain at least one of `title`, `done`; resending current values is allowed (P11) | `update_empty` |

@@ -64,10 +64,10 @@ A client changes a todo's details and marks it done.
 
 1. **Given** a todo exists, **When** a client updates it with valid changes, **Then** the changes are
    kept: the title, the done state or both can change, and details left out stay as they were.
-4. **Given** a todo exists, **When** a client sends an update that changes nothing, **Then** the
+2. **Given** a todo exists, **When** a client sends an update with no details, **Then** the
    client receives an invalid-input error.
-2. **Given** a todo is not done, **When** a client completes it, **Then** it is done.
-3. **Given** a todo is done, **When** a client updates its done state to not done, **Then** it is
+3. **Given** a todo is not done, **When** a client completes it, **Then** it is done.
+4. **Given** a todo is done, **When** a client updates its done state to not done, **Then** it is
    not done again (completing is a shortcut for setting done).
 
 ---
@@ -155,6 +155,9 @@ A client removes a todo it no longer needs.
 - Updates are partial; an update with no details is invalid input, while resending the current
   values succeeds (Q7, P11 in plan; consistent with Q8).
 - A todo may be created already done; default is not done (P10 in plan).
+- A blank or null title on update is invalid input, as on create (P12 in plan).
+- An empty or non-object body, a title of the wrong type and a field name in the wrong case are
+  all invalid input (P13, P14 in plan).
 - Second delete is not found; second complete succeeds (Q8).
 - A malformed identifier is not found, so the identifier format is not part of the contract (Q9).
 - The list is oldest first, unpaged. Accepted risk as in Q1: it is unbounded while the service is

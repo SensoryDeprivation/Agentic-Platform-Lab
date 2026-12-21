@@ -8,7 +8,7 @@
 
 Add todo create, list, view, update, complete and delete to the existing API, with every failure
 returned in one error shape: a category and a list of problems, each with a code and a short
-message. All design decisions below were confirmed by the owner (P1–P11); the reasoning and
+message. All design decisions below were confirmed by the owner (P1–P14); the reasoning and
 alternatives are in [research.md](./research.md).
 
 ## Technical Context
@@ -42,17 +42,24 @@ Confirmed design decisions:
 - **P2 Routes**: `POST /todos` 201 + `Location`; `GET /todos` 200; `GET /todos/{id}` 200/404;
   `PATCH /todos/{id}` 200; `POST /todos/{id}/complete` 200; `DELETE /todos/{id}` 204/404; invalid
   input 400.
-- **P3 Identifier**: GUID; the `{id:guid}` route constraint makes a malformed identifier a 404 (spec Q9).
+- **P3 Identifier**: GUID. Routes take `{id}` as text; one lookup helper does `Guid.TryParse` plus the
+  store lookup, so a malformed identifier is simply not found: 404 `todo_not_found` (spec Q9).
 - **P4 Storage**: see Storage above.
 - **P5 Tests**: see Testing above.
 
 - **P6 Code**: one new file `src/Api/Todos.cs` (store + `MapTodos()`); `Program.cs` gains one line.
-- **P7 Error codes**: `title_required`, `title_too_long`, `done_invalid`, `field_unknown`,
+- **P7 Error codes**: `title_required`, `title_too_long`, `title_invalid`, `done_invalid`, `field_unknown`,
   `body_malformed`, `update_empty`, `todo_not_found` (see [contracts/todos.md](./contracts/todos.md)).
 - **P8 Fields**: `id`, `title`, `done` (camelCase, the .NET default).
 - **P9 List**: wrapped as `{ "items": [...] }` so paging can be added later without breaking clients.
 - **P10 Create**: `done` is optional on create, default `false` (spec changed to match).
 - **P11 Empty update**: `update_empty` only when neither `title` nor `done` is sent.
+- **P12 Blank title on update**: `""`, `"   "` or `null` as a title on update is `title_required`,
+  the same as on create (FR-013: a todo never has a blank title).
+- **P13 Body shape and types**: an empty body or JSON that isn't an object is `body_malformed`; a
+  title that isn't a JSON string (or `null`) is `title_invalid`, mirroring `done_invalid`.
+- **P14 Field names are case-sensitive**: only `title` and `done` exactly; `Title` is `field_unknown`
+  (spec Q6, strict input).
 
 ## Constitution Check
 
@@ -60,7 +67,7 @@ Confirmed design decisions:
 
 | Principle | Status |
 |---|---|
-| I. No unconfirmed assumptions | Pass: P1–P11 confirmed by the owner; none chosen silently |
+| I. No unconfirmed assumptions | Pass: P1–P14 confirmed by the owner; none chosen silently |
 | II. Test-first | Pass: tests per route, written from the spec's acceptance scenarios first |
 | III. Simplest thing that works | Pass so far: built-in Problem Details, no new dependencies, in-process store |
 | IV. CLAUDE.md rules apply | Pass: no secrets, no infra or cost change, one issue (#11) on one branch |

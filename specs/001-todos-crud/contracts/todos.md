@@ -40,10 +40,11 @@ Clients branch on `category` and `code`; `message` text may change.
 
 | Code | Status | When |
 |---|---|---|
-| `title_required` | 400 | title missing, empty or only spaces |
+| `title_required` | 400 | title missing on create, or empty, only spaces or `null` on create or update |
 | `title_too_long` | 400 | title over 200 characters after trimming |
+| `title_invalid` | 400 | `title` is not a JSON string (a number, boolean, array or object) |
 | `done_invalid` | 400 | `done` is not `true` or `false` |
-| `field_unknown` | 400 | a field other than those allowed (one problem per field) |
-| `body_malformed` | 400 | the body is not valid JSON |
+| `field_unknown` | 400 | a field other than `title` or `done`, matched case-sensitively (one problem per field) |
+| `body_malformed` | 400 | the body is empty, not valid JSON, or not a JSON object |
 | `update_empty` | 400 | an update with neither `title` nor `done` (resending current values is not an error) |
 | `todo_not_found` | 404 | no todo with that identifier (including malformed identifiers) |

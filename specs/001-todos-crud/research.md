@@ -27,13 +27,13 @@ proven in this repo; the first failing test that touches them settles it.
 
 ## P3 Identifier
 
-- **Decision**: GUID, system-assigned, route constraint `{id:guid}`.
-- **Rationale**: a malformed identifier fails the route constraint and returns 404 with no extra
-  code, which is spec Q9. Not guessable or countable.
-- **Alternatives**: sequential integers (rejected: malformed IDs need explicit handling, and they
-  reveal the count).
-- **Verify during implement**: a route-constraint miss returns a bare 404; it must still carry the
-  error shape (`todo_not_found`), so a fallback handler may be needed.
+- **Decision**: GUID, system-assigned. Routes take `{id}` as text and one lookup helper does
+  `Guid.TryParse` plus the store lookup, so a malformed identifier is not found (spec Q9).
+- **Rationale**: not guessable or countable. Parsing in the helper keeps every route's 404 in the
+  agreed error shape with no extra code.
+- **Alternatives**: the `{id:guid}` route constraint (first choice, revised after `/speckit-analyze`:
+  a constraint miss returns a bare 404 with no body, so it needs a fallback handler per method that
+  could also catch other routes); sequential integers (rejected: they reveal the count).
 
 ## P4 Storage
 
@@ -60,8 +60,10 @@ proven in this repo; the first failing test that touches them settles it.
 
 ## P7 Error codes
 
-- **Decision**: `title_required`, `title_too_long`, `done_invalid`, `field_unknown`,
-  `body_malformed`, `update_empty`, `todo_not_found`.
+- **Decision**: `title_required`, `title_too_long`, `title_invalid`, `done_invalid`, `field_unknown`,
+  `body_malformed`, `update_empty`, `todo_not_found`. A wrong JSON type for a field is
+  `<field>_invalid`; an empty or non-object body is `body_malformed` (plan P13); field names match
+  exactly (plan P14).
 - **Rationale**: stable, `snake_case`, one per distinct cause in the spec.
 - **Verify during implement**: rejecting unknown fields (System.Text.Json unmapped-member handling)
   and telling "done isn't a boolean" apart from "body isn't JSON" both depend on what the
