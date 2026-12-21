@@ -117,6 +117,16 @@ public class UpdateTodoTests(WebApplicationFactory<Program> factory)
         Assert.Equal(["todo_not_found"], error!.Problems.Select(p => p.Code));
     }
 
+    [Fact]
+    public async Task Update_unknown_id_with_invalid_body_returns_404_not_400()
+    {
+        var response = await PatchAsync(Guid.NewGuid(), """{"colour":"red"}""");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var error = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+        Assert.Equal(["todo_not_found"], error!.Problems.Select(p => p.Code));
+    }
+
     private async Task<TodoResponse> CreateAsync(string title, bool done = false)
     {
         var response = await _client.PostAsJsonAsync("/todos", new { title, done });

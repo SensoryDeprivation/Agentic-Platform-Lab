@@ -8,7 +8,7 @@
 
 Add todo create, list, view, update, complete and delete to the existing API, with every failure
 returned in one error shape: a category and a list of problems, each with a code and a short
-message. All design decisions below were confirmed by the owner (P1–P16); the reasoning and
+message. All design decisions below were confirmed by the owner (P1–P17); the reasoning and
 alternatives are in [research.md](./research.md).
 
 ## Technical Context
@@ -64,6 +64,8 @@ Confirmed design decisions:
   `field_unknown` alone; `update_empty` is only for a body with no fields at all (`{}`).
 - **P16 `traceId`**: error bodies keep the `traceId` member that `AddProblemDetails()` adds; it
   helps find the request in the logs, and clients ignore members they don't use.
+- **P17 Not found before invalid input**: when a request names a todo that doesn't exist and also
+  has an invalid body, the response is 404 `todo_not_found`; the body is not read.
 
 ## Constitution Check
 
@@ -71,7 +73,7 @@ Confirmed design decisions:
 
 | Principle | Status |
 |---|---|
-| I. No unconfirmed assumptions | Pass: P1–P16 confirmed by the owner; none chosen silently |
+| I. No unconfirmed assumptions | Pass: P1–P17 confirmed by the owner; none chosen silently |
 | II. Test-first | Pass: tests per route, written from the spec's acceptance scenarios first |
 | III. Simplest thing that works | Pass so far: built-in Problem Details, no new dependencies, in-process store |
 | IV. CLAUDE.md rules apply | Pass: no secrets, no infra or cost change, one issue (#11) on one branch |

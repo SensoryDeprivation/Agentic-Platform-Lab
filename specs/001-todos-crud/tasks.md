@@ -122,8 +122,8 @@ both errors have the same structure and each names the problem.
 
 ### Tests for User Story 4 (write first, see them fail)
 
-- [ ] T023 [US4] Write `tests/Api.Tests/Todos/DeleteTodoTests.cs` (FR-006, FR-015, US4 scenario 1, Q8): `DELETE /todos/{id}` returns 204 with no body; the todo is gone from `GET /todos` and `GET /todos/{id}` returns 404 `todo_not_found`; a second delete returns 404 `todo_not_found`; `abc` as the id → 404 `todo_not_found`
-- [ ] T024 [US4] Run `dotnet test` and confirm T023 fails because the route doesn't exist yet
+- [X] T023 [US4] Write `tests/Api.Tests/Todos/DeleteTodoTests.cs` (FR-006, FR-015, US4 scenario 1, Q8): `DELETE /todos/{id}` returns 204 with no body; the todo is gone from `GET /todos` and `GET /todos/{id}` returns 404 `todo_not_found`; a second delete returns 404 `todo_not_found`; `abc` as the id → 404 `todo_not_found`
+- [X] T024 [US4] Run `dotnet test` and confirm T023 fails because the route doesn't exist yet
 
 ### Implementation for User Story 4
 

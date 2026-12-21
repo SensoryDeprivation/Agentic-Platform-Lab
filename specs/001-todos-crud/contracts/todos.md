@@ -18,6 +18,7 @@ All bodies are JSON. Field names are camelCase. A todo looks like:
 | Delete | `DELETE /todos/{id}` | **204**, no body | 404 (also on a second delete) |
 
 A malformed `{id}` (not a GUID) returns 404 `todo_not_found`, the same as an unknown one.
+An unknown `{id}` returns 404 even when the body is also invalid (plan P17).
 
 ## Error body
 
