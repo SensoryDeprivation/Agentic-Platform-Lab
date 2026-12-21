@@ -32,8 +32,8 @@ uses its own fresh `WebApplicationFactory<Program>`.
 
 **Purpose**: An empty feature file wired into the app, with existing tests still green.
 
-- [ ] T001 Create `src/Api/Todos.cs` with a static class exposing an empty `MapTodos(this IEndpointRouteBuilder app)` extension method (plan P6)
-- [ ] T002 In `src/Api/Program.cs` add `builder.Services.AddProblemDetails()` (plan P1) and `app.MapTodos()`; run `dotnet build` and `dotnet test` and confirm the existing Health, Version and Hello tests still pass
+- [X] T001 Create `src/Api/Todos.cs` with a static class exposing an empty `MapTodos(this IEndpointRouteBuilder app)` extension method (plan P6)
+- [X] T002 In `src/Api/Program.cs` add `builder.Services.AddProblemDetails()` (plan P1) and `app.MapTodos()`; run `dotnet build` and `dotnet test` and confirm the existing Health, Version and Hello tests still pass
 
 ---
 
@@ -53,9 +53,9 @@ with, oldest first.
 
 ### Tests for User Story 1 (write first, see them fail)
 
-- [ ] T003 [P] [US1] Write `tests/Api.Tests/Todos/CreateTodoTests.cs` covering US1 scenarios 1–2: `POST /todos` with a valid title returns 201, a body with `id`, `title`, `done: false` and a `Location: /todos/{id}` header; with `"done": true` returns `done: true`; a title with surrounding spaces is returned trimmed; two todos with the same title both succeed with different ids (spec edge case, Q11)
-- [ ] T004 [P] [US1] Write `tests/Api.Tests/Todos/ListTodosTests.cs` covering US1 scenarios 3–4: after creating two todos, `GET /todos` returns 200 with `{ "items": [...] }` containing both, oldest first (plan P9, FR-014); on a fresh `WebApplicationFactory<Program>`, returns 200 with `{ "items": [] }`
-- [ ] T005 [US1] Run `dotnet test` and confirm T003 and T004 fail because the routes don't exist yet (404), not because of a test bug
+- [X] T003 [P] [US1] Write `tests/Api.Tests/Todos/CreateTodoTests.cs` covering US1 scenarios 1–2: `POST /todos` with a valid title returns 201, a body with `id`, `title`, `done: false` and a `Location: /todos/{id}` header; with `"done": true` returns `done: true`; a title with surrounding spaces is returned trimmed; two todos with the same title both succeed with different ids (spec edge case, Q11)
+- [X] T004 [P] [US1] Write `tests/Api.Tests/Todos/ListTodosTests.cs` covering US1 scenarios 3–4: after creating two todos, `GET /todos` returns 200 with `{ "items": [...] }` containing both, oldest first (plan P9, FR-014); on a fresh `WebApplicationFactory<Program>`, returns 200 with `{ "items": [] }`
+- [X] T005 [US1] Run `dotnet test` and confirm T003 and T004 fail because the routes don't exist yet (404), not because of a test bug
 
 ### Implementation for User Story 1
 
