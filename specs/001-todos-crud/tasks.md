@@ -59,10 +59,10 @@ with, oldest first.
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] In `src/Api/Todos.cs` add the `Todo` record with the fields from data-model.md `Todo.id`, `Todo.title`, `Todo.done`, and a thread-safe in-memory store registered once per app that keeps creation order (research P4, FR-012, FR-014); the store assigns `Todo.id` as a new GUID (data-model.md `Todo.id`, FR-007)
-- [ ] T007 [US1] In `src/Api/Todos.cs` map `POST /todos`: read `title` and optional `done`, store the title trimmed (data-model.md `Todo.title`), default `done` to `false` when not sent (data-model.md `Todo.done`), return 201 with the todo and `Location: /todos/{id}` (contracts/todos.md)
-- [ ] T008 [US1] In `src/Api/Todos.cs` map `GET /todos` returning 200 with `{ "items": [...] }` in creation order (plan P9)
-- [ ] T009 [US1] Run `dotnet test` and confirm all US1 tests and the existing tests pass
+- [X] T006 [US1] In `src/Api/Todos.cs` add the `Todo` record with the fields from data-model.md `Todo.id`, `Todo.title`, `Todo.done`, and a thread-safe in-memory store registered once per app that keeps creation order (research P4, FR-012, FR-014); the store assigns `Todo.id` as a new GUID (data-model.md `Todo.id`, FR-007)
+- [X] T007 [US1] In `src/Api/Todos.cs` map `POST /todos`: read `title` and optional `done`, store the title trimmed (data-model.md `Todo.title`), default `done` to `false` when not sent (data-model.md `Todo.done`), return 201 with the todo and `Location: /todos/{id}` (contracts/todos.md)
+- [X] T008 [US1] In `src/Api/Todos.cs` map `GET /todos` returning 200 with `{ "items": [...] }` in creation order (plan P9)
+- [X] T009 [US1] Run `dotnet test` and confirm all US1 tests and the existing tests pass
 
 **Checkpoint**: Create and list work; this is a usable MVP.
 
