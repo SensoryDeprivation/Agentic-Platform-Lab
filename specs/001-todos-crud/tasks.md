@@ -127,8 +127,8 @@ both errors have the same structure and each names the problem.
 
 ### Implementation for User Story 4
 
-- [ ] T025 [US4] In `src/Api/Todos.cs` map `DELETE /todos/{id}` using the T015 lookup helper, returning 204 or 404 `todo_not_found`
-- [ ] T026 [US4] Run `dotnet test` and confirm all tests pass
+- [X] T025 [US4] In `src/Api/Todos.cs` map `DELETE /todos/{id}` using the T015 lookup helper, returning 204 or 404 `todo_not_found`
+- [X] T026 [US4] Run `dotnet test` and confirm all tests pass
 
 **Checkpoint**: All six routes in contracts/todos.md work.
 

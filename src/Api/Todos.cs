@@ -36,6 +36,14 @@ public class TodoStore
         }
     }
 
+    public bool Remove(Guid id)
+    {
+        lock (_lock)
+        {
+            return _todos.RemoveAll(t => t.Id == id) > 0;
+        }
+    }
+
     // Replaces a todo with change(todo) in place, keeping its position; null if it doesn't exist.
     public Todo? Update(Guid id, Func<Todo, Todo> change)
     {
@@ -105,6 +113,10 @@ public static class TodoEndpoints
                 : null;
             return updated is null ? TodoNotFound() : Results.Ok(updated);
         });
+
+        // A second delete is not found (FR-015, Q8).
+        app.MapDelete("/todos/{id}", (string id, TodoStore store) =>
+            Guid.TryParse(id, out var guid) && store.Remove(guid) ? Results.NoContent() : TodoNotFound());
 
         return app;
     }
