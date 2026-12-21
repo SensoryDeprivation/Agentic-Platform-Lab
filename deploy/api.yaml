@@ -6,6 +6,8 @@ metadata:
   name: api
   namespace: api
 spec:
+  # Keep at 1: the /todos list lives in the app's memory, so each extra replica would hold its own
+  # separate list (specs/001-todos-crud, plan P4).
   replicas: 1
   selector:
     matchLabels:

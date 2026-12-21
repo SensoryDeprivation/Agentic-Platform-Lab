@@ -136,9 +136,9 @@ both errors have the same structure and each names the problem.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T027 [P] Add a comment next to `replicas: 1` in `deploy/api.yaml` saying the todo list is in memory, so a second replica would hold a separate list (plan P4)
-- [ ] T028 Run the by-hand checks in `specs/001-todos-crud/quickstart.md` section 2 against `dotnet run --project src/Api` and confirm each expected result
-- [ ] T029 Check SC-002 in `tests/Api.Tests/Todos/`: every failure test asserts `category` and the problem `code`s, not only the status code
+- [X] T027 [P] Add a comment next to `replicas: 1` in `deploy/api.yaml` saying the todo list is in memory, so a second replica would hold a separate list (plan P4)
+- [X] T028 Run the by-hand checks in `specs/001-todos-crud/quickstart.md` section 2 against `dotnet run --project src/Api` and confirm each expected result
+- [X] T029 Check SC-002 in `tests/Api.Tests/Todos/`: every failure test asserts `category` and the problem `code`s, not only the status code
 - [ ] T030 [P] Append the #11 entry to `docs/notes.md`: what was done, what the "verify during implement" items in research.md turned out to be, surprises, screenshots to take
 - [ ] T031 Open the PR from `feat/11-todos-spec-kit`: body starts with `Closes #11`, ticks the acceptance criteria met, and explains the non-obvious choices (Problem Details plus extension members, parsing the raw body, `{id}` plus `Guid.TryParse` instead of a route constraint, `replicas: 1`) per constitution III; wait for CI and the claude-review agent to pass and address its findings before merge (CLAUDE.md)
 

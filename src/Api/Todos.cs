@@ -188,7 +188,7 @@ public static class TodoEndpoints
             }
             if (isUpdate && !body.EnumerateObject().Any())
             {
-                problems.Add(new("update_empty", "An update must change the title, done or both."));
+                problems.Add(new("update_empty", "An update must include title, done or both."));
             }
 
             return (new TodoInput(title, done), problems);

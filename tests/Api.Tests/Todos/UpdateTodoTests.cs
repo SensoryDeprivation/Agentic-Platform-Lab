@@ -100,6 +100,7 @@ public class UpdateTodoTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var error = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+        Assert.Equal("invalid_input", error?.Category);
         Assert.Equal(["title_too_long"], error!.Problems.Select(p => p.Code));
         Assert.Equal(todo, await GetAsync(todo.Id));
     }
@@ -124,6 +125,7 @@ public class UpdateTodoTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         var error = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+        Assert.Equal("not_found", error?.Category);
         Assert.Equal(["todo_not_found"], error!.Problems.Select(p => p.Code));
     }
 

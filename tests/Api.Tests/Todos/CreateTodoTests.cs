@@ -154,7 +154,7 @@ public class CreateTodoTests(WebApplicationFactory<Program> factory)
 
         var response = await PostRawAsync($$"""{"title":"{{title}}","colour":"red"}""");
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertInvalidInputAsync(response, "field_unknown");
         var list = await _client.GetFromJsonAsync<TodoList>("/todos");
         Assert.DoesNotContain(list!.Items, t => t.Title == title);
     }
