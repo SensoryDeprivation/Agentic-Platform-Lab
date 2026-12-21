@@ -83,10 +83,10 @@ both errors have the same structure and each names the problem.
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] In `src/Api/Todos.cs` add one helper that returns an RFC 9457 Problem Details result with the extension members data-model.md `Error.category` and `Error.problems` (`{ code, message }` list); use it for every error response in this feature (plan P1, FR-010)
-- [ ] T014 [US2] In `src/Api/Todos.cs` add body validation used by `POST /todos`: parse the raw body yourself (for example with `JsonDocument`) so an empty, non-JSON or non-object body, unknown fields (matched case-sensitively), a non-string `title` and a non-boolean `done` become the codes in contracts/todos.md instead of the framework's default 400 (plan P13 and P14; research P1 and P7, verify during implement); collect every problem before responding (spec Q5); enforce data-model.md `Todo.title` and `Todo.done`; change nothing when any problem is found (FR-008). Write the validation so update (T020) can reuse it with "title optional, at least one field" rules
-- [ ] T015 [US2] In `src/Api/Todos.cs` add one lookup helper that takes the route's `{id}` text, does `Guid.TryParse` plus the store lookup, and gives either the todo or the 404 `todo_not_found` result, so a malformed id is simply not found (plan P3); map `GET /todos/{id}` with it, returning 200 or 404
-- [ ] T016 [US2] Run `dotnet test` and confirm all US1 and US2 tests and the existing tests pass
+- [X] T013 [US2] In `src/Api/Todos.cs` add one helper that returns an RFC 9457 Problem Details result with the extension members data-model.md `Error.category` and `Error.problems` (`{ code, message }` list); use it for every error response in this feature (plan P1, FR-010)
+- [X] T014 [US2] In `src/Api/Todos.cs` add body validation used by `POST /todos`: parse the raw body yourself (for example with `JsonDocument`) so an empty, non-JSON or non-object body, unknown fields (matched case-sensitively), a non-string `title` and a non-boolean `done` become the codes in contracts/todos.md instead of the framework's default 400 (plan P13 and P14; research P1 and P7, verify during implement); collect every problem before responding (spec Q5); enforce data-model.md `Todo.title` and `Todo.done`; change nothing when any problem is found (FR-008). Write the validation so update (T020) can reuse it with "title optional, at least one field" rules
+- [X] T015 [US2] In `src/Api/Todos.cs` add one lookup helper that takes the route's `{id}` text, does `Guid.TryParse` plus the store lookup, and gives either the todo or the 404 `todo_not_found` result, so a malformed id is simply not found (plan P3); map `GET /todos/{id}` with it, returning 200 or 404
+- [X] T016 [US2] Run `dotnet test` and confirm all US1 and US2 tests and the existing tests pass
 
 **Checkpoint**: Create, list and view work, and every failure so far has the agreed shape.
 
