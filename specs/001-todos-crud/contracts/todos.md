@@ -30,11 +30,13 @@ A malformed `{id}` (not a GUID) returns 404 `todo_not_found`, the same as an unk
   "problems": [
     { "code": "title_required", "message": "Title is required." },
     { "code": "field_unknown", "message": "Field 'titel' is not allowed." }
-  ]
+  ],
+  "traceId": "00-…-…-00"
 }
 ```
 
-Clients branch on `category` and `code`; `message` text may change.
+Clients branch on `category` and `code`; `message` text may change. `traceId` identifies the request
+in the logs (plan P16).
 
 ## Error codes
 
@@ -46,5 +48,5 @@ Clients branch on `category` and `code`; `message` text may change.
 | `done_invalid` | 400 | `done` is not `true` or `false` |
 | `field_unknown` | 400 | a field other than `title` or `done`, matched case-sensitively (one problem per field) |
 | `body_malformed` | 400 | the body is empty, not valid JSON, or not a JSON object |
-| `update_empty` | 400 | an update with neither `title` nor `done` (resending current values is not an error) |
+| `update_empty` | 400 | an update body with no fields at all, `{}` (unknown fields only are `field_unknown`, P15; resending current values is not an error) |
 | `todo_not_found` | 404 | no todo with that identifier (including malformed identifiers) |

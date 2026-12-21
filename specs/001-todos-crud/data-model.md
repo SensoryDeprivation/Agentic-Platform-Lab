@@ -43,7 +43,7 @@ Codes are listed in [contracts/todos.md](./contracts/todos.md#error-codes).
 | `title` anywhere | Not blank or null after trim (also on update: P12) | `title_required` |
 | `title` anywhere | ≤ 200 characters after trim | `title_too_long` |
 | `done` | Must be `true` or `false` | `done_invalid` |
-| Update body | Must contain at least one of `title`, `done`; resending current values is allowed (P11) | `update_empty` |
+| Update body | Must not be `{}`; resending current values is allowed (P11); unknown fields only are `field_unknown`, not this (P15) | `update_empty` |
 | `{id}` in route | Must match an existing todo (malformed counts as missing) | `todo_not_found` |
 
 All problems in one request are reported together (spec Q5); a request with any problem changes
