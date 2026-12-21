@@ -37,8 +37,11 @@ proven in this repo; the first failing test that touches them settles it.
 
 ## P4 Storage
 
-- **Decision**: one thread-safe in-process store (a dictionary keyed by GUID, created once per app),
-  with list order by creation time.
+- **Decision**: one thread-safe in-process store: a `List<Todo>` in creation order behind a lock,
+  registered once per app as a DI singleton. Revised during implement from "a dictionary keyed by
+  GUID": a `Dictionary` doesn't guarantee enumeration order (a delete frees a slot the next insert
+  can reuse), so oldest-first would need a counter and a sort. Finding by id scans the list, which
+  is fine at this size (spec SC-004: no performance target).
 - **Rationale**: spec FR-012 (lost on restart is accepted); no dependency or cost.
 - **Constraint**: `replicas: 1`; a second replica would hold a separate list. Recorded as a comment
   in `deploy/api.yaml`.
