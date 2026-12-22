@@ -151,4 +151,10 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
   - The tests read JSON case-insensitively, so they would pass with `Code` instead of `code`. The camelCase output was checked by hand.
   - `ci.yml` runs only on pull requests and `main`, so branch pushes had no CI until the PR was opened.
   - Attribution: the session loaded the stale 1.1.0 commit-safe skill, which adds `Co-Authored-By`. Fixed by updating the plugin to 1.1.1 (loads after a restart), adding a local `commit-msg` hook that rejects Claude attribution, and rewriting the two affected branch commits.
-- Screenshots to take: the PR's checks (CI and review), the test run (60 passed), a 400 response with two problems, the `specs/001-todos-crud/` tree.
+
+![PR #53's commits: Spec Kit artifacts first, then test: and feat: for each user story](images/11-pr-commits.png)
+![PR #53's description with the non-obvious choices](images/11-pr-description.png)
+![PR #53's checks: review and build-and-test green, deploy and fix skipped](images/11-pr-checks.png)
+![The feature's Spec Kit folder](images/11-spec-tree.png)
+![60 tests passing](images/11-tests-passed.png)
+![A 400 response listing both problems](images/11-error-400.png)
