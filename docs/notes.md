@@ -138,3 +138,17 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
   - GitHub secrets are write-only, so the old token couldn't be copied, only replaced.
   - Dependabot PR bodies carry upstream release notes, which the reviewer reads: a prompt-injection surface, limited by the tool allowlists (comment-only reviewer, exact push rule for `fix`).
 - Screenshots to take: Dependabot alert (closed as fixed), PR #50 checks (review ran, fix skipped), the review's inline comment on #50, the Dependabot secrets page (names only).
+## #11 /todos built with GitHub Spec Kit (20–21 Dec)
+
+- Flow: `/speckit-constitution` → `/speckit-specify` (Q1–Q12) → `/speckit-plan` (P1–P11) → `/speckit-tasks` (T001–T031) → `/speckit-analyze` → `/speckit-implement`. Everything is in `specs/001-todos-crud/`; the constitution is `.specify/memory/constitution.md`. Before starting, the specify skill was edited to ask about every gap instead of guessing, and the constitution's principle I makes that a rule.
+- Built: six routes in one file, `src/Api/Todos.cs`. Errors are RFC 9457 Problem Details plus `category` and `problems: [{code, message}]`. The store is a `List<Todo>` behind a lock, registered as a DI singleton. 57 test methods, 60 cases with the theory rows, one class per route. Each story was committed as `test:` (seen failing) and then `feat:`.
+- Decisions the owner made after the plan: P12 (blank title on update), P13 (empty or non-object body, wrong title type → `title_invalid`), P14 (field names match exactly), P15 (unknown fields alone aren't `update_empty`), P16 (keep `traceId`), P17 (404 before 400). P3 and P4 were revised.
+- Surprises:
+  - `/speckit-analyze` was worth running. It found two HIGH gaps the implementer would have had to guess: no code for a non-string title or a non-object body, and no rule for field-name case. It also pointed to a simpler design for malformed ids. It missed one: a US3 scenario ("an update that changes nothing is invalid") contradicted FR-004, and that was caught by reading.
+  - Malformed ids: the `{id:guid}` route constraint returns a bare 404 with no body, which would need a fallback for every method. `{id}` plus `Guid.TryParse` in one helper gives the same 404 body with no extra code.
+  - Store: a `Dictionary` doesn't promise any order. After a delete, the next insert can reuse the freed slot, which would break oldest-first. A `List` keeps creation order for free.
+  - Default model binding can't give each problem its own code or report them all at once, and a `null` title crashed it with a 500. Parsing the body with `JsonDocument` gives full control.
+  - The tests read JSON case-insensitively, so they would pass with `Code` instead of `code`. The camelCase output was checked by hand.
+  - `ci.yml` runs only on pull requests and `main`, so branch pushes had no CI until the PR was opened.
+  - Attribution: the session loaded the stale 1.1.0 commit-safe skill, which adds `Co-Authored-By`. Fixed by updating the plugin to 1.1.1 (loads after a restart), adding a local `commit-msg` hook that rejects Claude attribution, and rewriting the two affected branch commits.
+- Screenshots to take: the PR's checks (CI and review), the test run (60 passed), a 400 response with two problems, the `specs/001-todos-crud/` tree.

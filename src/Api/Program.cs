@@ -1,6 +1,9 @@
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
+// RFC 9457 Problem Details for error responses (used by /todos).
+builder.Services.AddProblemDetails();
+builder.Services.AddSingleton<TodoStore>();
 var app = builder.Build();
 
 // Liveness probe for Kubernetes and the CI smoke test.
@@ -16,5 +19,7 @@ app.MapGet("/version", () => Results.Ok(new
 
 // Small practice endpoint: greets the caller by name.
 app.MapGet("/hello/{name}", (string name) => Results.Ok(new { message = $"Hello, {name}!" }));
+
+app.MapTodos();
 
 app.Run();
