@@ -158,3 +158,11 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
 ![The feature's Spec Kit folder](images/11-spec-tree.png)
 ![60 tests passing](images/11-tests-passed.png)
 ![A 400 response listing both problems](images/11-error-400.png)
+
+## #54 Reviewer reads the linked issue (31 Dec–1 Jan)
+
+- PR #56: the `claude-review.yml` allowlist gains `Bash(gh issue view:*)`, and the prompt tells the reviewer to read the issue on the PR's `Closes`/`Refs` line and compare its acceptance criteria with the ones ticked in the PR. Found on #53, where the review said it couldn't read issue #11 and skipped that check.
+- Surprises:
+  - No `issues: read` was needed in the job's `permissions`. The action sets `GH_TOKEN` to the Claude GitHub App's token (from the OIDC exchange), so `gh` never uses the job's `GITHUB_TOKEN`. Azure equivalent: scoping one managed identity while the call actually runs as another.
+  - As with #9, the PR that changed the workflow (#56) wasn't reviewed: the action skips while the workflow differs from `main`. This notes PR is the proof.
+- Screenshots to take: the review comment on this PR that refers to #54's acceptance criteria (`evidence/54-review-comment.png`).
