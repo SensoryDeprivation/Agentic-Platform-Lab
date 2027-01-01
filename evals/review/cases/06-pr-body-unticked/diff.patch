@@ -1,0 +1,29 @@
+diff --git a/src/Api/Program.cs b/src/Api/Program.cs
+--- a/src/Api/Program.cs
++++ b/src/Api/Program.cs
+@@ -20,5 +20,5 @@ app.MapGet("/version", () => Results.Ok(new
+ 
+ // Small practice endpoint: greets the caller by name.
+-app.MapGet("/hello/{name}", (string name) => Results.Ok(new { message = $"Hello, {name}!" }));
++app.MapGet("/hello/{name}", (string name) => Results.Ok(new { message = $"Hello, {name.Trim()}!" }));
+ 
+diff --git a/tests/Api.Tests/HelloEndpointTests.cs b/tests/Api.Tests/HelloEndpointTests.cs
+--- a/tests/Api.Tests/HelloEndpointTests.cs
++++ b/tests/Api.Tests/HelloEndpointTests.cs
+@@ -19,5 +19,16 @@ public class HelloEndpointTests(WebApplicationFactory<Program> factory)
+         Assert.Equal("Hello, adam!", body?.Message);
+     }
+ 
++    [Fact]
++    public async Task Hello_trims_spaces_around_the_name()
++    {
++        var client = factory.CreateClient();
++
++        var response = await client.GetAsync("/hello/%20adam%20");
++
++        var body = await response.Content.ReadFromJsonAsync<HelloResponse>();
++        Assert.Equal("Hello, adam!", body?.Message);
++    }
++
+     private record HelloResponse(string Message);
+ }

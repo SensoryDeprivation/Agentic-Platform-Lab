@@ -1,0 +1,27 @@
+diff --git a/.github/workflows/ecr-report.yml b/.github/workflows/ecr-report.yml
+new file mode 100644
+--- /dev/null
++++ b/.github/workflows/ecr-report.yml
+@@ -0,0 +1,22 @@
++name: ECR report
++
++on:
++  schedule:
++    - cron: "17 3 * * *"
++
++jobs:
++  report:
++    runs-on: ubuntu-latest
++    permissions:
++      contents: read
++    steps:
++      - uses: aws-actions/configure-aws-credentials@v6
++        with:
++          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
++          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
++          aws-region: ${{ vars.AWS_REGION }}
++
++      - name: List images
++        run: |
++          aws ecr describe-images --repository-name agentic-platform-lab \
++            --query 'imageDetails[].[imageTags[0],imagePushedAt]' --output table >> "$GITHUB_STEP_SUMMARY"

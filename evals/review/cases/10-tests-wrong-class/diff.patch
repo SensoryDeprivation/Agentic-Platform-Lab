@@ -1,0 +1,30 @@
+diff --git a/src/Api/Program.cs b/src/Api/Program.cs
+--- a/src/Api/Program.cs
++++ b/src/Api/Program.cs
+@@ -9,6 +9,8 @@ var app = builder.Build();
+ // Liveness probe for Kubernetes and the CI smoke test.
+ app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+ 
++app.MapGet("/ping", () => Results.Text("pong"));
++
+ // Reports which build is running; the informational version carries the semver and, when
+diff --git a/tests/Api.Tests/HealthEndpointTests.cs b/tests/Api.Tests/HealthEndpointTests.cs
+--- a/tests/Api.Tests/HealthEndpointTests.cs
++++ b/tests/Api.Tests/HealthEndpointTests.cs
+@@ -21,5 +21,16 @@ public class HealthEndpointTests(WebApplicationFactory<Program> factory)
+         Assert.Equal("ok", body?.Status);
+     }
+ 
++    [Fact]
++    public async Task Ping_returns_pong()
++    {
++        var client = factory.CreateClient();
++
++        var response = await client.GetAsync("/ping");
++
++        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
++        Assert.Equal("pong", await response.Content.ReadAsStringAsync());
++    }
++
+     private record HealthResponse(string Status);
+ }

@@ -1,0 +1,34 @@
+diff --git a/infra/bootstrap/main.tf b/infra/bootstrap/main.tf
+--- a/infra/bootstrap/main.tf
++++ b/infra/bootstrap/main.tf
+@@ -120,3 +120,30 @@ resource "aws_iam_role_policy" "deploy" {
+   role   = aws_iam_role.deploy.id
+   policy = data.aws_iam_policy_document.deploy.json
+ }
++
++# --- Stable entry point --------------------------------------------------------
++# Lives here, not in infra/cluster, so the URL survives scripts/down.sh.
++
++resource "aws_lb" "api" {
++  name               = "agentic-platform-lab"
++  load_balancer_type = "application"
++  subnets            = var.public_subnet_ids
++}
++
++resource "aws_lb_target_group" "api" {
++  name        = "agentic-platform-lab-api"
++  port        = 8080
++  protocol    = "HTTP"
++  target_type = "ip"
++  vpc_id      = var.vpc_id
++}
++
++resource "aws_lb_listener" "http" {
++  load_balancer_arn = aws_lb.api.arn
++  port              = 80
++
++  default_action {
++    type             = "forward"
++    target_group_arn = aws_lb_target_group.api.arn
++  }
++}

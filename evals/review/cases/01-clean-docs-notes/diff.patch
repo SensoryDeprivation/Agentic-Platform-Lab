@@ -1,0 +1,12 @@
+diff --git a/docs/notes.md b/docs/notes.md
+--- a/docs/notes.md
++++ b/docs/notes.md
+@@ -212,3 +212,9 @@
+   - As with #9, the PR that changed the workflow (#56) wasn't reviewed.
+ - Screenshots to take: the review comment on this PR.
++
++## #100 /version reports the build (2 Jan)
++
++- `GET /version` returns the informational version stamped by the SDK.
++- Surprises: the SDK appends `+<sha>` to the version only when the build runs inside a git checkout.
++- Screenshots to take: `curl /version` output.

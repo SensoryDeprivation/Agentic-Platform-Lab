@@ -1,0 +1,25 @@
+diff --git a/src/Api/Program.cs b/src/Api/Program.cs
+--- a/src/Api/Program.cs
++++ b/src/Api/Program.cs
+@@ -7,8 +7,11 @@ builder.Services.AddSingleton<TodoStore>();
+ var app = builder.Build();
+ 
++var started = DateTime.UtcNow;
++
+ // Liveness probe for Kubernetes and the CI smoke test.
+-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
++app.MapGet("/health", () => Results.Ok(new
++    { status = "ok", uptimeSeconds = (int)(DateTime.UtcNow - started).TotalSeconds }));
+ 
+diff --git a/tests/Api.Tests/HealthEndpointTests.cs b/tests/Api.Tests/HealthEndpointTests.cs
+--- a/tests/Api.Tests/HealthEndpointTests.cs
++++ b/tests/Api.Tests/HealthEndpointTests.cs
+@@ -19,7 +19,8 @@ public class HealthEndpointTests(WebApplicationFactory<Program> factory)
+         var body = await response.Content.ReadFromJsonAsync<HealthResponse>();
+         Assert.Equal("ok", body?.Status);
++        Assert.True(body?.UptimeSeconds >= 0);
+     }
+ 
+-    private record HealthResponse(string Status);
++    private record HealthResponse(string Status, int UptimeSeconds);
+ }

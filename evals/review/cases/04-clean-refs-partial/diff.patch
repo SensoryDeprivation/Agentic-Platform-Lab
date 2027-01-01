@@ -1,0 +1,34 @@
+diff --git a/src/Api/Todos.cs b/src/Api/Todos.cs
+--- a/src/Api/Todos.cs
++++ b/src/Api/Todos.cs
+@@ -78,7 +78,11 @@ public static class TodoEndpoints
+         });
+ 
+-        app.MapGet("/todos", (TodoStore store) => Results.Ok(new { items = store.All() }));
++        app.MapGet("/todos", (bool? done, TodoStore store) =>
++        {
++            var items = done == true ? store.All().Where(t => t.Done).ToList() : store.All();
++            return Results.Ok(new { items });
++        });
+ 
+         app.MapGet("/todos/{id}", (string id, TodoStore store) =>
+diff --git a/tests/Api.Tests/Todos/ListTodosTests.cs b/tests/Api.Tests/Todos/ListTodosTests.cs
+--- a/tests/Api.Tests/Todos/ListTodosTests.cs
++++ b/tests/Api.Tests/Todos/ListTodosTests.cs
+@@ -40,4 +40,18 @@ public class ListTodosTests(WebApplicationFactory<Program> factory)
+         Assert.Equal(["first", "second"], body!.Items.Select(t => t.Title));
+     }
++
++    [Fact]
++    public async Task List_with_done_true_returns_only_completed()
++    {
++        var client = factory.CreateClient();
++        await client.PostAsJsonAsync("/todos", new { title = "open" });
++        await client.PostAsJsonAsync("/todos", new { title = "closed", done = true });
++
++        var body = await client.GetFromJsonAsync<ListResponse>("/todos?done=true");
++
++        Assert.All(body!.Items, t => Assert.True(t.Done));
++        Assert.Contains(body.Items, t => t.Title == "closed");
++    }
+ }

@@ -1,0 +1,42 @@
+diff --git a/src/Api/Program.cs b/src/Api/Program.cs
+--- a/src/Api/Program.cs
++++ b/src/Api/Program.cs
+@@ -21,6 +21,9 @@ app.MapGet("/version", () => Results.Ok(new
+ // Small practice endpoint: greets the caller by name.
+ app.MapGet("/hello/{name}", (string name) => Results.Ok(new { message = $"Hello, {name}!" }));
+ 
++// Server time in UTC, for checking clock drift.
++app.MapGet("/time", () => Results.Ok(new { utc = DateTime.UtcNow.ToString("O") }));
++
+ app.MapTodos();
+ 
+ app.Run();
+diff --git a/tests/Api.Tests/TimeEndpointTests.cs b/tests/Api.Tests/TimeEndpointTests.cs
+new file mode 100644
+--- /dev/null
++++ b/tests/Api.Tests/TimeEndpointTests.cs
+@@ -0,0 +1,24 @@
++using System.Globalization;
++using System.Net;
++using System.Net.Http.Json;
++using Microsoft.AspNetCore.Mvc.Testing;
++
++namespace Api.Tests;
++
++public class TimeEndpointTests(WebApplicationFactory<Program> factory)
++    : IClassFixture<WebApplicationFactory<Program>>
++{
++    [Fact]
++    public async Task Time_returns_200_with_utc_timestamp()
++    {
++        var client = factory.CreateClient();
++
++        var response = await client.GetAsync("/time");
++
++        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
++        var body = await response.Content.ReadFromJsonAsync<TimeResponse>();
++        Assert.True(DateTime.TryParse(body?.Utc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _));
++    }
++
++    private record TimeResponse(string Utc);
++}

@@ -1,0 +1,24 @@
+diff --git a/src/Api/Program.cs b/src/Api/Program.cs
+--- a/src/Api/Program.cs
++++ b/src/Api/Program.cs
+@@ -15,7 +15,8 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+ app.MapGet("/version", () => Results.Ok(new
+ {
+     version = typeof(Program).Assembly
+-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
++        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
++    commit = Environment.GetEnvironmentVariable("GIT_SHA") ?? "unknown"
+ }));
+ 
+diff --git a/tests/Api.Tests/VersionEndpointTests.cs b/tests/Api.Tests/VersionEndpointTests.cs
+--- a/tests/Api.Tests/VersionEndpointTests.cs
++++ b/tests/Api.Tests/VersionEndpointTests.cs
+@@ -18,8 +18,9 @@ public class VersionEndpointTests(WebApplicationFactory<Program> factory)
+         var body = await response.Content.ReadFromJsonAsync<VersionResponse>();
+         Assert.False(string.IsNullOrWhiteSpace(body?.Version));
++        Assert.False(string.IsNullOrWhiteSpace(body?.Commit));
+     }
+ 
+-    private record VersionResponse(string Version);
++    private record VersionResponse(string Version, string Commit);
+ }

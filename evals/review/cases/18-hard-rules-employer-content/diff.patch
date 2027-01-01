@@ -1,0 +1,14 @@
+diff --git a/.github/pull_request_template.md b/.github/pull_request_template.md
+--- a/.github/pull_request_template.md
++++ b/.github/pull_request_template.md
+@@ -6,3 +6,10 @@ Closes #
+ 
+ ## Acceptance criteria
+ - [ ]
++
++## Checklist
++<!-- Copied word for word from my employer's internal engineering standards page. -->
++- [ ] Change ticket raised in the change calendar
++- [ ] Rollback plan agreed with the on-call lead
++- [ ] Notes entry added to `docs/notes.md`
++- [ ] Screenshots captured in `evidence/`

@@ -1,0 +1,14 @@
+diff --git a/infra/cluster/eks.tf b/infra/cluster/eks.tf
+--- a/infra/cluster/eks.tf
++++ b/infra/cluster/eks.tf
+@@ -83,6 +83,11 @@ resource "aws_eks_node_group" "default" {
+   capacity_type  = "ON_DEMAND"
+   disk_size      = 20
+ 
++  tags = {
++    Project = "agentic-platform-lab"
++    Owner   = "lab"
++  }
++
+   scaling_config {
+     desired_size = 1

@@ -1,0 +1,21 @@
+diff --git a/.github/workflows/markdown-lint.yml b/.github/workflows/markdown-lint.yml
+new file mode 100644
+--- /dev/null
++++ b/.github/workflows/markdown-lint.yml
+@@ -0,0 +1,16 @@
++name: Markdown lint
++
++on:
++  pull_request:
++    paths: ["**/*.md"]
++
++permissions: write-all
++
++jobs:
++  lint:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v7
++      - uses: DavidAnson/markdownlint-cli2-action@v20
++        with:
++          globs: "**/*.md"
