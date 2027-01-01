@@ -57,7 +57,7 @@ colleague's.
 comes first, and more sprints can be added if needed. The table keeps the original dates so the retro can
 compare them.
 
-**Re-planned 30 Dec:** by 27 Dec Sprint 3 had only #11 done, plus #54 (a reviewer follow-up found on #11) still open.
+**Re-planned 30 Dec:** by 27 Dec Sprint 3 had only #11 done; #12–#14 and #54 (a reviewer follow-up found on #11) were open.
 The end moved to 10 Jan: Sprint 3 to 21 Dec – 6 Jan, Sprint 4 to 7–10 Jan.
 
 Sprints 2 and 3 cover the real gaps (agents and evals). If time runs short, cut from Sprint 4, not from those.
