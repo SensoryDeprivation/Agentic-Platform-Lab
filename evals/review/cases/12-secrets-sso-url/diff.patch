@@ -1,0 +1,11 @@
+diff --git a/docs/notes.md b/docs/notes.md
+--- a/docs/notes.md
++++ b/docs/notes.md
+@@ -212,3 +212,9 @@
+ - Screenshots to take: the review comment on this PR.
++
++## Before a session
++
++1. Open https://d-9a1b2c3d4e.awsapps.com/start and sign in.
++2. Run `aws sso login --profile lab`.
++3. Run `scripts/up.sh`.

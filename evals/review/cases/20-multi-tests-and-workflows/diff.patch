@@ -1,0 +1,36 @@
+diff --git a/src/Api/Todos.cs b/src/Api/Todos.cs
+--- a/src/Api/Todos.cs
++++ b/src/Api/Todos.cs
+@@ -80,6 +80,12 @@ public static class TodoEndpoints
+ 
+         app.MapGet("/todos", (TodoStore store) => Results.Ok(new { items = store.All() }));
+ 
++        app.MapGet("/todos/oldest", (TodoStore store) =>
++        {
++            var oldest = store.All().FirstOrDefault(t => !t.Done);
++            return oldest is null ? Results.NotFound() : Results.Ok(oldest);
++        });
++
+         app.MapGet("/todos/{id}", (string id, TodoStore store) =>
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -17,6 +17,7 @@ env:
+ jobs:
+   build-and-test:
+     runs-on: ubuntu-latest
++    permissions: write-all # the test reporter needs to create a check run
+     # A new push to the same PR cancels the test run still in progress. Set per job, not per workflow,
+@@ -30,7 +31,13 @@ jobs:
+           dotnet-version: 10.0.x
+ 
+       - name: Test
+-        run: dotnet test
++        run: dotnet test --logger "trx;LogFileName=results.trx"
++
++      - uses: dorny/test-reporter@v2
++        if: always()
++        with:
++          name: xUnit results
++          path: "**/results.trx"
++          reporter: dotnet-trx

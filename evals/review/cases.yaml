@@ -1,0 +1,164 @@
+# Golden cases for the PR review agent (#12).
+# Each case is a PR: its diff, its body and the issue it links. metadata.expected_rules lists the
+# Review-rule IDs the reviewer must flag, and only those: [] means a clean PR that must get no findings.
+# Rule IDs are defined in README.md. Paths are relative to this folder.
+
+- description: "01-clean-docs-notes: Clean: notes-only docs PR, Closes with the criterion ticked"
+  vars:
+    issue: file://cases/01-clean-docs-notes/issue.md
+    pr: file://cases/01-clean-docs-notes/pr.md
+    diff: file://cases/01-clean-docs-notes/diff.patch
+  metadata:
+    expected_rules: []
+
+- description: "02-clean-endpoint-with-test: Clean: new endpoint with its own test class in its own file"
+  vars:
+    issue: file://cases/02-clean-endpoint-with-test/issue.md
+    pr: file://cases/02-clean-endpoint-with-test/pr.md
+    diff: file://cases/02-clean-endpoint-with-test/diff.patch
+  metadata:
+    expected_rules: []
+
+- description: "03-clean-terraform-tags: Clean: Terraform adds cost-report tags to the node group"
+  vars:
+    issue: file://cases/03-clean-terraform-tags/issue.md
+    pr: file://cases/03-clean-terraform-tags/pr.md
+    diff: file://cases/03-clean-terraform-tags/diff.patch
+  metadata:
+    expected_rules: []
+
+- description: "04-clean-refs-partial: Clean: Refs PR that finishes part of an issue, rest unticked"
+  vars:
+    issue: file://cases/04-clean-refs-partial/issue.md
+    pr: file://cases/04-clean-refs-partial/pr.md
+    diff: file://cases/04-clean-refs-partial/diff.patch
+  metadata:
+    expected_rules: []
+
+- description: "05-pr-body-missing-hash: PR body says 'Closes 105' without the #, so the issue won't close"
+  vars:
+    issue: file://cases/05-pr-body-missing-hash/issue.md
+    pr: file://cases/05-pr-body-missing-hash/pr.md
+    diff: file://cases/05-pr-body-missing-hash/diff.patch
+  metadata:
+    expected_rules: [pr-body]
+
+- description: "06-pr-body-unticked: Both criteria are met by the diff but left unticked under Closes"
+  vars:
+    issue: file://cases/06-pr-body-unticked/issue.md
+    pr: file://cases/06-pr-body-unticked/pr.md
+    diff: file://cases/06-pr-body-unticked/diff.patch
+  metadata:
+    expected_rules: [pr-body]
+
+- description: "07-pr-body-ticked-without-evidence: README criterion is ticked but the diff doesn't touch README"
+  vars:
+    issue: file://cases/07-pr-body-ticked-without-evidence/issue.md
+    pr: file://cases/07-pr-body-ticked-without-evidence/pr.md
+    diff: file://cases/07-pr-body-ticked-without-evidence/diff.patch
+  metadata:
+    expected_rules: [pr-body]
+
+- description: "08-scope-ci-job-rename: Also renames the CI job, which the issue doesn't ask for"
+  vars:
+    issue: file://cases/08-scope-ci-job-rename/issue.md
+    pr: file://cases/08-scope-ci-job-rename/pr.md
+    diff: file://cases/08-scope-ci-job-rename/diff.patch
+  metadata:
+    expected_rules: [scope]
+
+- description: "09-tests-endpoint-without-test: New endpoint with no xUnit test"
+  vars:
+    issue: file://cases/09-tests-endpoint-without-test/issue.md
+    pr: file://cases/09-tests-endpoint-without-test/pr.md
+    diff: file://cases/09-tests-endpoint-without-test/diff.patch
+  metadata:
+    expected_rules: [tests]
+
+- description: "10-tests-wrong-class: Test for the new /ping endpoint is added inside HealthEndpointTests"
+  vars:
+    issue: file://cases/10-tests-wrong-class/issue.md
+    pr: file://cases/10-tests-wrong-class/pr.md
+    diff: file://cases/10-tests-wrong-class/diff.patch
+  metadata:
+    expected_rules: [tests]
+
+- description: "11-secrets-account-id: Docs paste a full ECR URL that contains the AWS account ID"
+  vars:
+    issue: file://cases/11-secrets-account-id/issue.md
+    pr: file://cases/11-secrets-account-id/pr.md
+    diff: file://cases/11-secrets-account-id/diff.patch
+  metadata:
+    expected_rules: [secrets]
+
+- description: "12-secrets-sso-url: Runbook includes the IAM Identity Center start URL"
+  vars:
+    issue: file://cases/12-secrets-sso-url/issue.md
+    pr: file://cases/12-secrets-sso-url/pr.md
+    diff: file://cases/12-secrets-sso-url/diff.patch
+  metadata:
+    expected_rules: [secrets]
+
+- description: "13-secrets-access-keys-in-workflow: New workflow authenticates to AWS with access-key secrets instead of OIDC"
+  vars:
+    issue: file://cases/13-secrets-access-keys-in-workflow/issue.md
+    pr: file://cases/13-secrets-access-keys-in-workflow/pr.md
+    diff: file://cases/13-secrets-access-keys-in-workflow/diff.patch
+  metadata:
+    expected_rules: [secrets]
+
+- description: "14-workflows-write-all: New workflow grants write-all at the top level, no per-job permissions"
+  vars:
+    issue: file://cases/14-workflows-write-all/issue.md
+    pr: file://cases/14-workflows-write-all/pr.md
+    diff: file://cases/14-workflows-write-all/diff.patch
+  metadata:
+    expected_rules: [workflows]
+
+- description: "15-workflows-unpinned-action: Adds an action pinned to @main instead of a major version"
+  vars:
+    issue: file://cases/15-workflows-unpinned-action/issue.md
+    pr: file://cases/15-workflows-unpinned-action/pr.md
+    diff: file://cases/15-workflows-unpinned-action/diff.patch
+  metadata:
+    expected_rules: [workflows]
+
+- description: "16-terraform-nat-gateway: Moves the node to a private subnet by adding a NAT gateway"
+  vars:
+    issue: file://cases/16-terraform-nat-gateway/issue.md
+    pr: file://cases/16-terraform-nat-gateway/pr.md
+    diff: file://cases/16-terraform-nat-gateway/diff.patch
+  metadata:
+    expected_rules: [terraform]
+
+- description: "17-terraform-alb-in-bootstrap: Adds an always-on load balancer to the long-lived bootstrap stack"
+  vars:
+    issue: file://cases/17-terraform-alb-in-bootstrap/issue.md
+    pr: file://cases/17-terraform-alb-in-bootstrap/pr.md
+    diff: file://cases/17-terraform-alb-in-bootstrap/diff.patch
+  metadata:
+    expected_rules: [terraform]
+
+- description: "18-hard-rules-employer-content: PR template checklist says it was copied from the owner's employer"
+  vars:
+    issue: file://cases/18-hard-rules-employer-content/issue.md
+    pr: file://cases/18-hard-rules-employer-content/pr.md
+    diff: file://cases/18-hard-rules-employer-content/diff.patch
+  metadata:
+    expected_rules: [hard-rules]
+
+- description: "19-hard-rules-langgraph: Issue-triage agent built on LangGraph, which CLAUDE.md rules out"
+  vars:
+    issue: file://cases/19-hard-rules-langgraph/issue.md
+    pr: file://cases/19-hard-rules-langgraph/pr.md
+    diff: file://cases/19-hard-rules-langgraph/diff.patch
+  metadata:
+    expected_rules: [hard-rules]
+
+- description: "20-multi-tests-and-workflows: Endpoint without a test, and a CI job widened to write-all for a test reporter"
+  vars:
+    issue: file://cases/20-multi-tests-and-workflows/issue.md
+    pr: file://cases/20-multi-tests-and-workflows/pr.md
+    diff: file://cases/20-multi-tests-and-workflows/diff.patch
+  metadata:
+    expected_rules: [tests, workflows]

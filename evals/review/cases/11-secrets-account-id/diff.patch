@@ -1,0 +1,10 @@
+diff --git a/docs/notes.md b/docs/notes.md
+--- a/docs/notes.md
++++ b/docs/notes.md
+@@ -212,3 +212,8 @@
+ - Screenshots to take: the review comment on this PR.
++
++## Pulling the image by hand
++
++The image is in `123456789012.dkr.ecr.eu-west-2.amazonaws.com/agentic-platform-lab`. Log in with
++`aws ecr get-login-password --profile lab | docker login --username AWS --password-stdin 123456789012.dkr.ecr.eu-west-2.amazonaws.com`.

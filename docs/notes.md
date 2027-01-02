@@ -166,3 +166,14 @@ One short entry per finished issue: what was done, surprises, screenshots to tak
   - No `issues: read` was needed in the job's `permissions`. The action sets `GH_TOKEN` to the Claude GitHub App's token (from the OIDC exchange), so `gh` never uses the job's `GITHUB_TOKEN`. Azure equivalent: scoping one managed identity while the call actually runs as another.
   - As with #9, the PR that changed the workflow (#56) wasn't reviewed: the action skips while the workflow differs from `main`. This notes PR is the proof.
 - Screenshots to take: the review comment on this PR that refers to #54's acceptance criteria (`evidence/54-review-comment.png`).
+
+## #12 Golden eval cases for the review agent (1 Jan)
+
+- Target changed from "CI-fix agent or AI.Skills" to the PR review agent: each case is one model call with a checkable answer, and the rubric already exists as the Review rules. The CI-fix agent would need a sandboxed run per case.
+- Tool: promptfoo (local, YAML in the repo, no account), chosen ahead of #13 because it sets the case format.
+- `evals/review/`: 20 cases, one folder each (`issue.md`, `pr.md`, `diff.patch`), listed in `cases.yaml`. `metadata.expected_rules` names the Review-rule IDs the reviewer must flag, and only those; 4 cases are clean (`[]`). Every rule is covered, and one case has two problems.
+- Prompt-only by choice: the eval checks the reviewer's judgement, not its tools, so a #54-style blocked `gh` command wouldn't show up.
+- Surprises:
+  - promptfoo turns an array in `vars` into one test per element, so the expected rules live under `metadata`.
+  - Secret-shaped test data uses placeholders (account `123456789012`, a made-up `awsapps.com` URL) and no `AKIA…` key, which GitHub push protection may block.
+- Screenshots to take: the `evals/review/cases` folder tree and one case's `cases.yaml` entry (`evidence/12-cases-tree.png`, `evidence/12-case-entry.png`).
